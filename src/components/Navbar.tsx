@@ -25,21 +25,34 @@ export default function Navbar() {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
 
-  // Swap to the solid bar once the pinned hero is behind us.
+  // Transparent for the whole hero sequence; solid only once the hero has
+  // scrolled completely out from under the bar, i.e. the next section is
+  // what sits beneath it. Measured from the hero's own rect, so it holds at
+  // any hero height (340vh / 400vh) and after a resize.
   useEffect(() => {
     let raf = 0;
-    const onScroll = () => {
-      if (raf) return;
-      raf = window.requestAnimationFrame(() => {
-        raf = 0;
+    const update = () => {
+      raf = 0;
+      const hero = document.getElementById("hero");
+      if (!hero) {
+        // No hero on this page: keep the previous behaviour.
         setSolid(window.scrollY > window.innerHeight * 0.75);
-      });
+        return;
+      }
+      const bar = headerRef.current?.offsetHeight ?? 72;
+      setSolid(hero.getBoundingClientRect().bottom <= bar);
     };
-    onScroll();
+    const onScroll = () => {
+      if (!raf) raf = window.requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       if (raf) window.cancelAnimationFrame(raf);
     };
   }, []);
@@ -62,6 +75,7 @@ export default function Navbar() {
 
   return (
     <header
+      ref={headerRef}
       className={[
         "fixed inset-x-0 top-0 z-60 transition-colors duration-500",
         solid
@@ -69,6 +83,20 @@ export default function Navbar() {
           : "border-b border-transparent bg-transparent",
       ].join(" ")}
     >
+      {/* Readability shade for the transparent bar. It belongs to the bar,
+          not the hero: the bar now stays transparent until the hero has
+          fully scrolled away, and in that last stretch it sits over the
+          middle of the final frame, well below any shade fixed to the
+          hero. Near full strength across the 72px bar, eased out by 160px,
+          and faded away once the bar turns solid. */}
+      <div
+        aria-hidden
+        className={[
+          "pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 bg-[linear-gradient(to_bottom,rgb(11_11_11/0.62)_0%,rgb(11_11_11/0.56)_35%,rgb(11_11_11/0.32)_60%,rgb(11_11_11/0.12)_80%,transparent_100%)] transition-opacity duration-500",
+          solid ? "opacity-0" : "opacity-100",
+        ].join(" ")}
+      />
+
       <a
         href="#story"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-10 focus:bg-paper focus:px-4 focus:py-2 focus:font-sans focus:text-sm focus:text-ink"

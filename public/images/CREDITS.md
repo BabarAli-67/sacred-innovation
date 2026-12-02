@@ -24,9 +24,12 @@ authentic project images with stage captions.
 | `why/planning.jpg` | `1503387762-592deb58ef4e` | Drawing plans |
 | `why/care.jpg` | `1581858726788-75bc0f6a952d` | Clean, prepared empty room |
 | `why/completed.jpg` | `1615873968403-89e068629265` | Finished living room |
+| `why/luxury-home.jpg` | `1600585154340-be6161a56a0c` | Modern custom home exterior at dusk (Why Sacred feature image) |
 | `cost/prepare.jpg` | `1600489000022-c2086d79f9d4` | Kitchen with dark cabinetry |
 | `cost/comparing.jpg` | `1513584684374-8bab748fbf90` | House exterior at dusk |
 
-The before/after reveal in "Why Sacred" deliberately still uses frames from the
-hero sequence: that is Sacred's own documented project, start to finish, which
-no stock photograph can stand in for.
+The feature image in "Why Sacred" (`why/luxury-home.jpg`) replaced the
+before/after reveal built from hero frames 1 and 336 on 2026-12-03, at the
+client's request. It is stock too, so it has no caption and its alt text calls
+it only a finished home; swap in a completed Sacred Innovations build when one is
+photographed.

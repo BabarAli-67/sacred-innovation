@@ -45,6 +45,15 @@ const smooth = (a: number, b: number, n: number) => {
 const DEFAULT_FONT = '"Arial Black", "Arial", sans-serif';
 type Ink = { x: number; y: number; radius: number; index: number };
 type Letter = { index: number; x: number; y: number; width: number; height: number };
+type Box = { x: number; y: number; width: number; height: number };
+/** SACRED: where each word's baseline starts, in the 100px design units. */
+type Placement = { x: number; y: number };
+/** SACRED: one way of setting the word(s): measured ink, letters and entry points. */
+type Arrangement = { bounds: Box; center: { x: number; y: number }; letters: Letter[]; candidates: Ink[]; placements: Placement[] };
+/** SACRED: space between stacked lines, in the 100px design units. */
+const LINE_GAP = 16;
+/** SACRED: stacking must win at least this much size to replace the one-line setting. */
+const STACK_BIAS = 1.1;
 
 /** Largest opaque square, in linear time. Unlike a stem guess, it works in O, S and Ø. */
 function interior(context: CanvasRenderingContext2D, char: string, font: string): Omit<Ink, "index"> | null {
@@ -102,6 +111,14 @@ export default function GlyphPortal({
     const index = characterOffset; characterOffset += char.length;
     return { char, index };
   });
+  /*
+   * SACRED: multi-word phrases. Whitespace only separates words: it is never
+   * an entry letter, so it gets no hit target and no option in the picker.
+   * Each word is its own <tspan>, so the phrase can be set on one line or
+   * stacked one word per line, whichever is larger in the current viewport.
+   */
+  const letterChars = characters.filter(({ char }) => !/\s/u.test(char));
+  const words = Array.from(text.matchAll(/\S+/gu), (match) => ({ start: match.index ?? 0, value: match[0] }));
   const length = Number.isFinite(scrollLength) ? clamp(scrollLength, 1, 8) : 2.4;
   const weight = Number.isFinite(fontWeight) ? clamp(fontWeight, 1, 1000) : 900;
   const hasFront = front != null;
@@ -132,7 +149,13 @@ export default function GlyphPortal({
     let lastProgress = -1;
     let candidates: Ink[] = [], letters: Letter[] = [];
     let choosing = false;
-    let bounds = { x: 0, y: 0, width: 1, height: 1 };
+    let bounds: Box = { x: 0, y: 0, width: 1, height: 1 };
+    // SACRED: the measured settings, the one applied, and the chosen letter by index.
+    // Read back from the rendered tspans, so what is measured is what is drawn.
+    const tspans = Array.from(glyph.querySelectorAll<SVGTSpanElement>("[data-gp-word]"));
+    const words = tspans.map((tspan) => ({ start: Number(tspan.dataset.gpWord), value: tspan.textContent ?? "" }));
+    let arrangements: Arrangement[] = [];
+    let arranged = -1, targetIndex = -1;
     const fontDirty = { value: true };
     // Freeze an available face for this mount. Late font swaps move the ink under the camera.
     // Preload custom faces before mounting; pending/failed faces use the supplied fallback stack.
@@ -151,36 +174,90 @@ export default function GlyphPortal({
     const readInk = () => {
       if (!context) return false;
       const font = getComputedStyle(glyph);
+      const baseFont = `${font.fontWeight} 100px ${font.fontFamily}`;
       const scanFont = `${font.fontWeight} 300px ${font.fontFamily}`;
-      context.font = `${font.fontWeight} 100px ${font.fontFamily}`;
-      context.fontKerning = "none";
-      const metrics = context.measureText(text);
-      const advances = Array.from({ length: text.length }, (_, i) => context.measureText(text.slice(0, i)).width);
+      // interior() resizes the canvas, which resets its font, so set it every time.
+      const measure = (value: string) => {
+        context.font = baseFont;
+        context.fontKerning = "none";
+        return context.measureText(value);
+      };
+      // SACRED: measured word by word (origin on each word's own baseline), so
+      // the same measurements serve the one-line and the stacked setting.
       // SVG getBBox includes the font's line box in some engines. Frame visible ink instead.
-      bounds = { x: -metrics.actualBoundingBoxLeft, y: -metrics.actualBoundingBoxAscent,
-        width: metrics.actualBoundingBoxLeft + metrics.actualBoundingBoxRight,
-        height: metrics.actualBoundingBoxAscent + metrics.actualBoundingBoxDescent };
-      if (!bounds.width || !bounds.height) return false;
-      center = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
+      const measured = words.map(({ start, value }) => {
+        const m = measure(value);
+        const glyphs: { letter: Letter; ink: Ink | null }[] = [];
+        let offset = 0;
+        for (const char of Array.from(value)) {
+          const advance = measure(value.slice(0, offset)).width;
+          const c = measure(char);
+          const letter = { index: start + offset, x: advance - c.actualBoundingBoxLeft,
+            y: -c.actualBoundingBoxAscent, width: c.actualBoundingBoxLeft + c.actualBoundingBoxRight,
+            height: c.actualBoundingBoxAscent + c.actualBoundingBoxDescent };
+          const found = interior(context, char, scanFont);
+          glyphs.push({ letter, ink: found ? { ...found, x: found.x + advance, index: start + offset } : null });
+          offset += char.length;
+        }
+        return { start, left: m.actualBoundingBoxLeft, right: m.actualBoundingBoxRight,
+          ascent: m.actualBoundingBoxAscent, descent: m.actualBoundingBoxDescent, glyphs };
+      });
+      const build = (placements: Placement[]): Arrangement | null => {
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        const placedLetters: Letter[] = [], placedInk: Ink[] = [];
+        measured.forEach((word, i) => {
+          const { x, y } = placements[i];
+          x0 = Math.min(x0, x - word.left); x1 = Math.max(x1, x + word.right);
+          y0 = Math.min(y0, y - word.ascent); y1 = Math.max(y1, y + word.descent);
+          for (const { letter, ink } of word.glyphs) {
+            placedLetters.push({ ...letter, x: letter.x + x, y: letter.y + y });
+            if (ink) placedInk.push({ ...ink, x: ink.x + x, y: ink.y + y });
+          }
+        });
+        const box = { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
+        if (!(box.width > 0) || !(box.height > 0)) return null;
+        return { bounds: box, center: { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+          letters: placedLetters, candidates: placedInk, placements };
+      };
+      // One line, exactly as written: each word starts at its advance in the full text.
+      const row = build(measured.map((word) => ({ x: measure(text.slice(0, word.start)).width, y: 0 })));
+      // One word per line, each line's ink centred on the same axis.
+      const baselines: number[] = [];
+      measured.forEach((word, i) => {
+        baselines.push(i ? baselines[i - 1] + measured[i - 1].descent + LINE_GAP + word.ascent : 0);
+      });
+      const stack = measured.length > 1
+        ? build(measured.map((word, i) => ({ x: (word.left - word.right) / 2, y: baselines[i] })))
+        : null;
+      arrangements = [row, stack].filter((a): a is Arrangement => a !== null);
+      arranged = -1;
+      if (!arrangements.length) return false;
+      // Default entry: the largest safe patch of ink, nearest the middle of the one-line word.
+      const first = arrangements[0];
       const requested = focusChar ? text.indexOf(focusChar.normalize("NFC")) : -1;
-      let offset = 0;
-      candidates = []; letters = [];
-      for (const char of Array.from(text)) {
-        context.font = `${font.fontWeight} 100px ${font.fontFamily}`;
-        const m = context.measureText(char);
-        letters.push({ index: offset, x: advances[offset] - m.actualBoundingBoxLeft,
-          y: -m.actualBoundingBoxAscent, width: m.actualBoundingBoxLeft + m.actualBoundingBoxRight,
-          height: m.actualBoundingBoxAscent + m.actualBoundingBoxDescent });
-        const found = interior(context, char, scanFont);
-        if (found) candidates.push({ ...found, x: found.x + advances[offset], index: offset });
-        offset += char.length;
-      }
-      target = candidates.find((candidate) => candidate.index === requested) ?? [...candidates].sort((a, b) => b.radius - a.radius || Math.abs(a.x - center.x) - Math.abs(b.x - center.x))[0] ?? null;
+      const chosen = first.candidates.find((candidate) => candidate.index === requested)
+        ?? [...first.candidates].sort((a, b) => b.radius - a.radius || Math.abs(a.x - first.center.x) - Math.abs(b.x - first.center.x))[0];
+      targetIndex = chosen?.index ?? -1;
       return true;
+    };
+
+    // SACRED: apply one measured setting, keeping the chosen letter.
+    const arrange = (i: number) => {
+      const a = arrangements[i];
+      bounds = a.bounds; center = a.center; letters = a.letters; candidates = a.candidates;
+      if (i !== arranged) {
+        arranged = i;
+        tspans.forEach((tspan, k) => {
+          tspan.setAttribute("x", String(a.placements[k].x));
+          tspan.setAttribute("y", String(a.placements[k].y));
+        });
+      }
+      target = candidates.find((candidate) => candidate.index === targetIndex) ?? null;
     };
 
     const select = (next: Ink | null) => {
       target = next;
+      targetIndex = next?.index ?? -1;
       endScale = target ? Math.max(startScale, Math.hypot(W, H) / (target.radius * 1.35)) : startScale;
       section.dataset.gpFocus = target ? Array.from(text.slice(target.index))[0] : "";
       section.dataset.gpFocusIndex = String(target?.index ?? -1);
@@ -253,7 +330,11 @@ export default function GlyphPortal({
       if (fontDirty.value) { ready = readInk(); fontDirty.value = false; }
       if (!ready) return;
       const wordHeight = hasFront && H < 480 ? Math.min(H * .38, Math.max(24, H - 264)) : H * .38;
-      startScale = Math.min(W * 0.84 / bounds.width, wordHeight / bounds.height);
+      const fit = (a: Arrangement) => Math.min(W * 0.84 / a.bounds.width, wordHeight / a.bounds.height);
+      // SACRED: stack a phrase only where that sets it clearly larger.
+      const best = arrangements.length > 1 && fit(arrangements[1]) > fit(arrangements[0]) * STACK_BIAS ? 1 : 0;
+      arrange(best);
+      startScale = fit(arrangements[best]);
       // The whole viewport fits inside measured ink, even with the small camera bank.
       select(target);
       for (const button of buttons) {
@@ -416,17 +497,20 @@ export default function GlyphPortal({
         <svg data-gp-art aria-hidden="true" focusable="false">
           <defs>
             <clipPath id={clipId} clipPathUnits="userSpaceOnUse">
-              <text data-gp-glyph x="0" y="0" style={{ fontFamily, fontWeight: weight, fontSize: 100, fontKerning: "none", fontVariantLigatures: "none", letterSpacing: 0 }}>{text}</text>
+              <text data-gp-glyph x="0" y="0" style={{ fontFamily, fontWeight: weight, fontSize: 100, fontKerning: "none", fontVariantLigatures: "none", letterSpacing: 0 }}>
+                {/* SACRED: one tspan per word; layout() sets each one's x and y. */}
+                {words.map(({ start, value }) => <tspan data-gp-word={start} key={start}>{value}</tspan>)}
+              </text>
             </clipPath>
           </defs>
           <g data-gp-marks style={{ visibility: annotations ? "visible" : "hidden" }}><path /></g>
         </svg>
         <div data-gp-choices role="radiogroup" aria-label="Choose the letter to enter through" inert>
-          {characters.map(({ char, index }, i) => <button type="button" role="radio" aria-checked="false" tabIndex={-1} data-gp-letter={index} key={index} aria-label={`${char}, letter ${i + 1} of ${characters.length}`} />)}
+          {letterChars.map(({ char, index }, i) => <button type="button" role="radio" aria-checked="false" tabIndex={-1} data-gp-letter={index} key={index} aria-label={`${char}, letter ${i + 1} of ${letterChars.length}`} />)}
         </div>
         <label data-gp-touch-picker><span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)" }}>Entry letter</span><select data-gp-select defaultValue="">
           <option value="" disabled>Choose a letter</option>
-          {characters.map(({ char, index }, i) => <option key={index} value={index}>{i + 1} · {char}</option>)}
+          {letterChars.map(({ char, index }, i) => <option key={index} value={index}>{i + 1} · {char}</option>)}
         </select></label>
         {front && <div data-gp-front>{front}</div>}
         <span data-gp-fallback aria-hidden="true" style={{ fontFamily, fontWeight: weight }}>{text}</span>

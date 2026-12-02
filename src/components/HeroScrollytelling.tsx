@@ -414,18 +414,13 @@ export default function HeroScrollytelling() {
               Shade sits only where there is type on top of it:
               · below lg the text runs nearly full width, so a bottom band;
               · from lg it is a block in the bottom-left corner, so a soft
-                corner glow plus a faint floor for the rail and scroll cue;
-              · a band under the navbar, near full strength across its 72px
-                and eased out by 160px so it has no visible edge. The opening
-                frames put a near-white sky right there, and the navbar's own
-                type is 70–75% white. */}
+                corner glow plus a faint floor for the rail and scroll cue.
+              The shade behind the navbar lives in Navbar.tsx: the bar stays
+              transparent until the hero has fully scrolled away, so that
+              shade has to travel with the bar, not with this stage. */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(11_11_11/0.72)_0%,rgb(11_11_11/0.5)_25%,transparent_50%)] lg:bg-[radial-gradient(62%_80%_at_0%_100%,rgb(11_11_11/0.62)_0%,rgb(11_11_11/0.42)_45%,transparent_100%),linear-gradient(to_top,rgb(11_11_11/0.28)_0%,transparent_35%)]"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(to_bottom,rgb(11_11_11/0.62)_0%,rgb(11_11_11/0.56)_35%,rgb(11_11_11/0.32)_60%,rgb(11_11_11/0.12)_80%,transparent_100%)]"
           />
 
           {/* Phase overlays. The text shadow is inherited by every line and
@@ -501,16 +496,13 @@ export default function HeroScrollytelling() {
               it: `.hero-badge` below repeats the canvas's cover maths in
               CSS, so it lands on the mark at every viewport shape from the
               first paint, with or without JavaScript. Decorative — the H1
-              already says all of this — so it is hidden from assistive
-              tech. */}
+              carries the message — so it is hidden from assistive tech. */}
           <div
             aria-hidden
             className="hero-badge pointer-events-none absolute z-20 flex items-center"
           >
-            <span className="hero-badge-label inline-flex h-10 items-center gap-2.5 rounded-full border border-white/12 bg-ink/72 pl-5 font-sans text-[0.625rem] leading-none font-medium tracking-[0.24em] whitespace-nowrap text-white/85 uppercase shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]">
-              Conroe, TX
-              <span className="block size-1 rounded-full bg-sacred" />
-              Custom Home Renovation
+            <span className="hero-badge-label inline-flex h-10 items-center rounded-full border border-white/12 bg-ink/72 pl-5 font-sans text-[0.625rem] leading-none font-medium tracking-[0.24em] whitespace-nowrap text-white/85 uppercase shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]">
+              Custom Home Builders
             </span>
             <span className="hero-badge-mark relative z-10 grid shrink-0 place-items-center rounded-full bg-ink shadow-[0_10px_30px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/15">
               <Image
@@ -524,16 +516,21 @@ export default function HeroScrollytelling() {
             </span>
           </div>
 
-          {/* Scroll cue */}
+          {/* Scroll cue. From lg it sits bottom-centre: the badge disc has to
+              follow the footage's sparkle, which on wide browser windows
+              (e.g. 1536×754) lands in the bottom-right corner the cue used
+              to occupy. Centred, the two can never meet; the shorter line
+              keeps it clear of the headline block above. Below lg the badge
+              is either hidden or the cue gives way (see .hero-cue). */}
           <div
             ref={cueRef}
             aria-hidden
-            className="hero-cue pointer-events-none absolute right-6 bottom-10 z-20 hidden items-center gap-3 sm:flex lg:right-14"
+            className="hero-cue pointer-events-none absolute right-6 bottom-10 z-20 hidden items-center gap-3 sm:flex lg:right-auto lg:left-1/2 lg:-translate-x-1/2"
           >
             <span className="font-sans text-[0.625rem] tracking-[0.3em] text-white/55 uppercase">
               Scroll
             </span>
-            <span className="relative block h-12 w-px overflow-hidden bg-white/25">
+            <span className="relative block h-12 w-px overflow-hidden bg-white/25 lg:h-9">
               <span className="absolute inset-x-0 top-0 block h-4 animate-[cue_1.8s_ease-in-out_infinite] bg-sacred" />
             </span>
           </div>

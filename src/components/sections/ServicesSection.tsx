@@ -15,6 +15,14 @@ import seo from "@/content/seo.json";
  * deliberately NOT wrapped in LazyOnView — that would drop the copy from
  * the HTML. The rotation already idles off-screen via its own observer.
  */
+/**
+ * Client-supplied heading (2026-12-03), replacing the SEO PDF's "Custom Home
+ * Renovation Services for Conroe Homes". It is set here rather than in
+ * seo.json on purpose: seo.json mirrors the PDF and `npm run verify:seo`
+ * checks every string in it against that source, so it keeps the original.
+ */
+const SERVICES_HEADING = "Let's Build Your Dream Home";
+
 export default function ServicesSection() {
   const { services } = seo;
 
@@ -29,7 +37,7 @@ export default function ServicesSection() {
           index="01"
           label="Services"
           id="services-heading"
-          heading={services.heading}
+          heading={SERVICES_HEADING}
           intro={services.intro}
           tone="dark"
         />

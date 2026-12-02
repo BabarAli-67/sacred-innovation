@@ -1,7 +1,6 @@
-import dynamic from "next/dynamic";
 import Image from "next/image";
 import SectionHeading from "./SectionHeading";
-import LazyOnView from "@/components/LazyOnView";
+import ImageReveal from "@/components/ui/image-reveal";
 import seo from "@/content/seo.json";
 
 /** One photograph per point, matched to it by subject. See
@@ -11,10 +10,6 @@ const pointPhotos = [
   { src: "/images/why/care.jpg", alt: "A clean, prepared room with floors protected and the work area clear." },
   { src: "/images/why/completed.jpg", alt: "A completed living space with fitted joinery and finished walls." },
 ];
-
-/* Canvas-driven, so it stays out of the initial bundle and off the main
-   thread until the reader is near it. */
-const BurnAway = dynamic(() => import("@/components/ui/burn-away"));
 
 export default function WhySacredSection() {
   const { why } = seo;
@@ -75,45 +70,30 @@ export default function WhySacredSection() {
           </ol>
 
           {/*
-            Problem to solution, burned through as you scroll.
+            One finished custom home, swiped in from the left as it scrolls
+            into view.
 
-            `data-burn-track` marks the column, which stays in normal flow and
-            is as tall as the three points beside it — that is what the burn is
-            timed against. The visual itself is sticky inside it, so it holds
-            the finished room on screen while the reader works down the list
-            instead of leaving a white void below a short image.
+            The column stays in normal flow and is as tall as the three points
+            beside it; the photo is sticky inside it, so it holds on screen
+            while the reader works down the list instead of leaving a white
+            void below a short image. Its height is capped so `sticky` still
+            has real travel. Stock placeholder (public/images/CREDITS.md):
+            nothing here presents it as a Sacred Innovations project.
           */}
-          <div data-burn-track className="lg:col-span-5">
+          <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-28">
-              <div data-reveal>
-                {/* Reserved height matches the mounted canvas, so swapping
-                    the placeholder for it shifts nothing. */}
-                <LazyOnView minHeight="clamp(22rem, 72vh, 40rem)">
-                  <BurnAway
-                    /* First and last frames of the hero sequence: the
-                       empty lot, and the finished home at dusk. */
-                    beforeSrc="/frames/frame_0001.webp"
-                    afterSrc="/frames/frame_0336.webp"
-                    beforeLabel="Before"
-                    afterLabel="After"
-                    start="top 75%"
-                    end="center 40%"
-                    alt="A Sacred Innovations project dissolving from an empty lot into the finished home."
-                    /* Tall enough to fill the column (no white void beneath
-                       it) but short enough that `sticky` has real travel: the
-                       column is only as tall as the three points beside it,
-                       so every pixel of image height is a pixel of hold lost.
-                       Every shape here is narrower than ~1.38:1, so the cover
-                       crop always cuts off the generator sparkle in the
-                       footage's bottom-right corner (16:10 kept it in). */
-                    className="aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(62vh,34rem)]"
-                  />
-                </LazyOnView>
-                <p className="mt-5 font-sans text-sm leading-relaxed text-ink/55">
-                  One Conroe-area project, start to finish. Scroll to burn
-                  through from the original condition to the completed work.
-                </p>
-              </div>
+              <ImageReveal
+                src="/images/why/luxury-home.jpg"
+                alt="A finished modern custom home at dusk: dark timber cladding and white render, warm light through tall glazing, a covered deck, a large gum tree and a lawn."
+                /* The width the 3:2 photo is drawn at once cover-cropped,
+                   not the frame's width: at lg the frame is up to 34rem tall,
+                   so the photo spans 816px; on phones the 4:5 frame makes it
+                   1.875× the content width; at sm the frame is 3:2 itself. */
+                sizes="(min-width: 1024px) 816px, (min-width: 640px) calc(100vw - 5rem), calc(187.5vw - 5.625rem)"
+                /* Keeps the house and the tree in frame in the tall crops. */
+                objectPosition="55% 50%"
+                className="aspect-[4/5] sm:aspect-[3/2] lg:aspect-auto lg:h-[min(62vh,34rem)]"
+              />
             </div>
           </div>
         </div>

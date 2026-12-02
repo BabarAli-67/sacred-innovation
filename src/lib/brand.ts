@@ -39,7 +39,7 @@ export type Phase = {
 export const heroEntry = {
   /** Scroll range, 0–1, matching the old first phase. */
   range: [0.0, 0.2] as readonly [number, number],
-  headline: "Custom Home Renovation in Conroe, TX, Built Around Your Needs",
+  headline: "The Best Home Builders Worldwide, Built Around Your Needs",
   paragraphs: [
     "Does your home need more storage, a better layout, updated finishes, or repairs that have been waiting too long? A custom home renovation should address the way you use your space. Sacred Innovations helps Conroe homeowners plan practical improvements around their priorities and budget.",
     "You do not need a finished design to get started. Share a few photos, your property ZIP code, and a short description of the work. We can discuss the next step and whether the project fits our services.",
