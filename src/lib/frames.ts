@@ -1,11 +1,12 @@
 /**
  * Image-sequence configuration for the pinned hero.
  *
- * Files live at /public/frames/frame_0001.webp … frame_0198.webp
- * (1280×720, ~57 KB each, ~11.3 MB total).
+ * Files live at /public/frames/frame_0001.webp … frame_0336.webp
+ * (1920×1080, every frame of the 24 fps source, WebP q88, ~117 KB each,
+ * ~39 MB total).
  */
 
-export const FRAME_COUNT = 198;
+export const FRAME_COUNT = 336;
 
 /** Frames fetched before the preloader releases the page. */
 export const PRIORITY_COUNT = 28;
@@ -14,8 +15,8 @@ export const PRIORITY_COUNT = 28;
 export const BACKGROUND_CONCURRENCY = 6;
 
 /** Intrinsic size of every frame — used for cover math before decode. */
-export const FRAME_WIDTH = 1280;
-export const FRAME_HEIGHT = 720;
+export const FRAME_WIDTH = 1920;
+export const FRAME_HEIGHT = 1080;
 
 /** Retina sharpness without the GPU cost of 3x buffers. */
 export const MAX_DPR = 2;

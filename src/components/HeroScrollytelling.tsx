@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Preloader from "./Preloader";
@@ -8,6 +9,8 @@ import { brand, heroEntry, heroPhases } from "@/lib/brand";
 import {
   BACKGROUND_CONCURRENCY,
   FRAME_COUNT,
+  FRAME_HEIGHT,
+  FRAME_WIDTH,
   MAX_DPR,
   PRIORITY_COUNT,
   backgroundLoadOrder,
@@ -17,8 +20,9 @@ import {
 /** Timeline length in abstract units; phase ranges (0–1) map onto 0–UNITS. */
 const UNITS = 10;
 
-/** Single representative frame used when motion is reduced. */
-const STATIC_FRAME = 150;
+/** Single representative frame used when motion is reduced: the finished
+ *  kitchen, at the same point in the sequence (~76%) as before. */
+const STATIC_FRAME = 254;
 
 /** How far either side of a missing frame we will look for a decoded one. */
 const NEAREST_RADIUS = 48;
@@ -135,8 +139,8 @@ export default function HeroScrollytelling() {
 
     const cw = canvas.width;
     const ch = canvas.height;
-    const iw = img.naturalWidth || 1280;
-    const ih = img.naturalHeight || 720;
+    const iw = img.naturalWidth || FRAME_WIDTH;
+    const ih = img.naturalHeight || FRAME_HEIGHT;
 
     // object-fit: cover — scale to the larger ratio, never distort.
     const scale = Math.max(cw / iw, ch / ih);
@@ -388,12 +392,12 @@ export default function HeroScrollytelling() {
       >
         <div
           ref={stageRef}
-          className="sticky top-0 h-[100svh] w-full overflow-hidden bg-ink"
+          className="hero-stage sticky top-0 h-[100svh] w-full overflow-hidden bg-ink"
         >
           <canvas
             ref={canvasRef}
             role="img"
-            aria-label="A Sacred Innovations project walkthrough: a gutted interior with exposed brick and framing becomes a finished home with custom built-ins, trim and a completed great room."
+            aria-label="A Sacred Innovations project walkthrough: an empty lot becomes a framed structure, then a finished home with a landscaped entry, an open kitchen and living space, and a lit exterior at dusk."
             className="absolute inset-0 h-full w-full"
           />
 
@@ -406,23 +410,28 @@ export default function HeroScrollytelling() {
             />
           </noscript>
 
-          {/* Scrims. The sequence runs from dim demolition to a bright white
-              great room, so the type needs a floor it can always sit on. */}
+          {/* Scrims — kept light so the footage shows at its own brightness.
+              Shade sits only where there is type on top of it:
+              · below lg the text runs nearly full width, so a bottom band;
+              · from lg it is a block in the bottom-left corner, so a soft
+                corner glow plus a faint floor for the rail and scroll cue;
+              · a band under the navbar, near full strength across its 72px
+                and eased out by 160px so it has no visible edge. The opening
+                frames put a near-white sky right there, and the navbar's own
+                type is 70–75% white. */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/88 via-ink/30 to-transparent"
+            className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgb(11_11_11/0.72)_0%,rgb(11_11_11/0.5)_25%,transparent_50%)] lg:bg-[radial-gradient(62%_80%_at_0%_100%,rgb(11_11_11/0.62)_0%,rgb(11_11_11/0.42)_45%,transparent_100%),linear-gradient(to_top,rgb(11_11_11/0.28)_0%,transparent_35%)]"
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/15 to-transparent"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-ink/80 to-transparent"
+            className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[linear-gradient(to_bottom,rgb(11_11_11/0.62)_0%,rgb(11_11_11/0.56)_35%,rgb(11_11_11/0.32)_60%,rgb(11_11_11/0.12)_80%,transparent_100%)]"
           />
 
-          {/* Phase overlays */}
-          <div className="pointer-events-none absolute inset-0 z-20 flex items-end">
+          {/* Phase overlays. The text shadow is inherited by every line and
+              does the close-up work the lighter scrims no longer do: a soft
+              halo right at the glyph edges, over the brightest frames. */}
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-end [text-shadow:0_1px_2px_rgb(0_0_0/0.4),0_2px_22px_rgb(0_0_0/0.45)]">
             <div className="mx-auto w-full max-w-[90rem] px-5 pb-14 sm:px-10 sm:pb-20 lg:px-14 lg:pb-24">
               <div className="relative h-[clamp(11rem,26vh,16rem)] w-full max-w-[38rem]">
                 {/* Entry — the offer. Client-supplied copy, verbatim. */}
@@ -486,11 +495,40 @@ export default function HeroScrollytelling() {
             </div>
           </div>
 
+          {/* Location badge. The footage carries a small generator sparkle
+              in its bottom-right corner (centred at 1740×900, ~70px across,
+              in the 1920×1080 source). The badge's disc sits exactly over
+              it: `.hero-badge` below repeats the canvas's cover maths in
+              CSS, so it lands on the mark at every viewport shape from the
+              first paint, with or without JavaScript. Decorative — the H1
+              already says all of this — so it is hidden from assistive
+              tech. */}
+          <div
+            aria-hidden
+            className="hero-badge pointer-events-none absolute z-20 flex items-center"
+          >
+            <span className="hero-badge-label inline-flex h-10 items-center gap-2.5 rounded-full border border-white/12 bg-ink/72 pl-5 font-sans text-[0.625rem] leading-none font-medium tracking-[0.24em] whitespace-nowrap text-white/85 uppercase shadow-[0_10px_30px_-12px_rgba(0,0,0,0.7)]">
+              Conroe, TX
+              <span className="block size-1 rounded-full bg-sacred" />
+              Custom Home Renovation
+            </span>
+            <span className="hero-badge-mark relative z-10 grid shrink-0 place-items-center rounded-full bg-ink shadow-[0_10px_30px_-10px_rgba(0,0,0,0.75)] ring-1 ring-white/15">
+              <Image
+                src="/logo.png"
+                alt=""
+                width={619}
+                height={483}
+                sizes="120px"
+                className="h-auto w-[74%]"
+              />
+            </span>
+          </div>
+
           {/* Scroll cue */}
           <div
             ref={cueRef}
             aria-hidden
-            className="pointer-events-none absolute right-6 bottom-10 z-20 hidden items-center gap-3 sm:flex lg:right-14"
+            className="hero-cue pointer-events-none absolute right-6 bottom-10 z-20 hidden items-center gap-3 sm:flex lg:right-14"
           >
             <span className="font-sans text-[0.625rem] tracking-[0.3em] text-white/55 uppercase">
               Scroll
@@ -521,6 +559,50 @@ export default function HeroScrollytelling() {
         }
         @media (prefers-reduced-motion: reduce) {
           .animate-\\[cue_1\\.8s_ease-in-out_infinite\\] { animation: none; }
+        }
+
+        /* The stage is the size container the badge measures against. Its
+           size is fixed (full width × 100svh), so containment changes
+           nothing about its layout. */
+        .hero-stage { container: hero / size; }
+
+        /* Canvas cover maths, in CSS. --s is CSS px per source px, exactly
+           as draw() computes it; the frame is centred, so the watermark
+           centre (1740, 900) sits at 50cqw + 780·s from the left and
+           50cqh + 360·s from the top. --r is the disc radius: 44 source px
+           covers the ~35px half-width of the sparkle with margin. Between
+           ~1.38:1 and ~1.55:1 the sparkle straddles the right edge; there
+           the disc stops flush with the edge rather than leaving the frame,
+           which still covers every visible part of it. */
+        .hero-badge {
+          --s: max(calc(100cqw / 1920), calc(100cqh / 1080));
+          --r: max(24px, calc(44 * var(--s)));
+          right: max(0px, calc(50cqw - 780 * var(--s) - var(--r)));
+          top: calc(50cqh + 360 * var(--s) - var(--r));
+        }
+        .hero-badge-mark {
+          width: calc(2 * var(--r));
+          height: calc(2 * var(--r));
+        }
+        /* The pill tucks under the left half of the disc. */
+        .hero-badge-label {
+          margin-right: calc(-1 * var(--r));
+          padding-right: calc(var(--r) + 14px);
+        }
+        /* Narrower than ~1.38:1 the cover crop pushes the sparkle fully out
+           of frame, so there is nothing to cover. */
+        @container hero (aspect-ratio < 1.38) {
+          .hero-badge { display: none; }
+        }
+        /* Short landscape screens (phones on their side): the disc alone,
+           so the label cannot run into the headline. */
+        @container hero (width < 1024px) {
+          .hero-badge-label { display: none; }
+        }
+        /* …and there the disc lands on the scroll cue, which only matters
+           before the first scroll anyway, so the cue gives way. */
+        @container hero (width < 1024px) and (aspect-ratio >= 1.38) {
+          .hero-cue { display: none; }
         }
       `}</style>
     </>

@@ -90,18 +90,23 @@ export default function WhySacredSection() {
                     the placeholder for it shifts nothing. */}
                 <LazyOnView minHeight="clamp(22rem, 72vh, 40rem)">
                   <BurnAway
+                    /* First and last frames of the hero sequence: the
+                       empty lot, and the finished home at dusk. */
                     beforeSrc="/frames/frame_0001.webp"
-                    afterSrc="/frames/frame_0149.webp"
+                    afterSrc="/frames/frame_0336.webp"
                     beforeLabel="Before"
                     afterLabel="After"
                     start="top 75%"
                     end="center 40%"
-                    alt="A Sacred Innovations project dissolving from its original stripped-back condition into the finished room."
+                    alt="A Sacred Innovations project dissolving from an empty lot into the finished home."
                     /* Tall enough to fill the column (no white void beneath
                        it) but short enough that `sticky` has real travel: the
                        column is only as tall as the three points beside it,
-                       so every pixel of image height is a pixel of hold lost. */
-                    className="aspect-[4/5] sm:aspect-[16/10] lg:aspect-auto lg:h-[min(62vh,34rem)]"
+                       so every pixel of image height is a pixel of hold lost.
+                       Every shape here is narrower than ~1.38:1, so the cover
+                       crop always cuts off the generator sparkle in the
+                       footage's bottom-right corner (16:10 kept it in). */
+                    className="aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:h-[min(62vh,34rem)]"
                   />
                 </LazyOnView>
                 <p className="mt-5 font-sans text-sm leading-relaxed text-ink/55">
