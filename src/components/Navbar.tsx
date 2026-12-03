@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { brand, contact, heroEntry, nav } from "@/lib/brand";
+import { brand, contact, estimatePath, heroEntry, nav } from "@/lib/brand";
 
 function PhoneIcon({ className }: { className?: string }) {
   return (
@@ -105,8 +105,12 @@ export default function Navbar() {
       </a>
 
       <div className="mx-auto flex h-18 max-w-[90rem] items-center justify-between gap-6 px-6 sm:px-10 lg:px-14">
+        {/* A plain link on purpose, like every other link in this bar: from
+            another page it loads the home page fresh, so the hero's pinned
+            scroll sequence starts from the top as on a first visit. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a
-          href="#hero"
+          href="/#hero"
           aria-label={`${brand.name} home`}
           className="flex shrink-0 items-center gap-3"
         >
@@ -152,7 +156,7 @@ export default function Navbar() {
           </a>
 
           <a
-            href="#contact"
+            href={estimatePath}
             className="hidden h-11 cursor-pointer items-center bg-sacred px-5 font-sans text-sm font-medium text-white transition-colors duration-200 hover:bg-ember lg:inline-flex"
           >
             {heroEntry.primaryCta}
@@ -210,7 +214,7 @@ export default function Navbar() {
             </a>
           ))}
           <a
-            href="#contact"
+            href={estimatePath}
             onClick={() => setOpen(false)}
             className="mt-6 inline-flex h-12 items-center justify-center bg-sacred px-5 text-center font-sans text-sm font-medium text-white"
           >

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { WordmarkRevealFooter } from "@/components/ui/wordmark-reveal-footer";
-import { brand, contact, heroEntry, nav } from "@/lib/brand";
+import { brand, contact, estimatePath, heroEntry, nav } from "@/lib/brand";
 import seo from "@/content/seo.json";
 
 /**
@@ -71,9 +71,9 @@ export default function SacredFooter() {
           links: [
             ...seo.serviceArea.cities.map((city) => ({
               label: city,
-              href: "#areas",
+              href: "/#areas",
             })),
-            { label: "North Houston", href: "#areas" },
+            { label: "North Houston", href: "/#areas" },
           ],
         },
       ]}
@@ -83,7 +83,7 @@ export default function SacredFooter() {
             Start a project
           </p>
           <a
-            href="#contact"
+            href={estimatePath}
             className="group mt-5 inline-flex h-12 cursor-pointer items-center gap-3 bg-sacred px-5 font-sans text-sm font-medium text-white outline-none transition-colors duration-200 hover:bg-ember focus-visible:ring-2 focus-visible:ring-sacred focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
           >
             {heroEntry.primaryCta}

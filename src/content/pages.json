@@ -1,0 +1,480 @@
+{
+  "_note": "Copy for /about, /contact and /services, verbatim from the client's document (copy/pages-source.txt). Do not reword: `npm run verify:pages` checks every string against the source, and that nothing in the source is left out. Labelled lines (\"Phone: …\", \"Step 1: …\", \"Thoughtful Project Planning: …\") are kept whole; the components split them at the first colon to set the label in bold.",
+  "about": {
+    "hero": {
+      "h1": "About Sacred Innovations – Your Home Remodeling Partner in Conroe, TX",
+      "h2": "Transforming Homes with Care, Craftsmanship, and Character",
+      "paragraphs": [
+        "Welcome to Sacred Innovations, your local home remodeling and improvement partner in Conroe, Texas. We believe every home deserves thoughtful design, quality workmanship, and attention to detail.",
+        "Our goal is to help homeowners transform their living spaces into beautiful, functional, and comfortable environments that reflect their needs and lifestyles.",
+        "Whether you are planning a complete kitchen renovation, updating your bathroom, installing custom cabinetry, improving your flooring, or making important home repairs, Sacred Innovations is here to help you move your project forward."
+      ]
+    },
+    "approach": {
+      "heading": "Our Approach to Home Remodeling",
+      "paragraphs": [
+        "At Sacred Innovations, we believe successful remodeling starts with understanding your vision. Every home and every project is different, which is why we focus on understanding your goals, discussing the project requirements, and planning the work before getting started.",
+        "We pay attention to the details that make a difference, from selecting suitable materials to considering storage, functionality, finishes, and the overall appearance of your space."
+      ],
+      "valuesIntro": "Our approach is built around three important values:",
+      "values": [
+        {
+          "title": "Care",
+          "body": "Your home is important, and we treat every project with consideration and respect. We prioritize preparation, communication, and protecting the surrounding areas during renovation work."
+        },
+        {
+          "title": "Craftsmanship",
+          "body": "We focus on practical solutions, thoughtful finishes, and details that help make your home more functional and attractive."
+        },
+        {
+          "title": "Character",
+          "body": "Your home should reflect your personal style. We help you explore remodeling ideas and improvements that complement your space and everyday lifestyle."
+        }
+      ]
+    },
+    "services": {
+      "heading": "Our Home Improvement Services",
+      "intro": "Sacred Innovations offers a range of residential remodeling and property improvement services, including:",
+      "items": [
+        "Kitchen remodeling and renovation",
+        "Bathroom remodeling",
+        "Flooring and tile installation",
+        "Interior painting and drywall repairs",
+        "Custom cabinetry and built-in shelving",
+        "Home offices and flex room improvements",
+        "Decks, fences, and outdoor living spaces",
+        "Handyman repairs and property improvements"
+      ],
+      "outro": "From small updates to larger renovation projects, we work to understand your requirements and identify the right next steps."
+    },
+    "areas": {
+      "heading": "Proudly Serving Conroe and North Houston",
+      "body": "Sacred Innovations is based in Conroe, Texas, and serves homeowners and property professionals throughout surrounding North Houston communities.",
+      "listIntro": "Our service areas include:",
+      "items": [
+        "Conroe, TX",
+        "The Woodlands, TX",
+        "Montgomery, TX",
+        "Willis, TX",
+        "Spring, TX",
+        "Nearby North Houston communities"
+      ],
+      "outro": "Contact us with your ZIP code to discuss service availability in your area."
+    },
+    "why": {
+      "heading": "Why Choose Sacred Innovations?",
+      "body": "Choosing a home remodeling company is an important decision. You want a team that listens to your ideas, understands your priorities, and takes the time to discuss the details.",
+      "listIntro": "We focus on:",
+      "items": [
+        "Understanding your project before work begins.",
+        "Clear communication about project requirements.",
+        "Thoughtful material and finish selections.",
+        "Careful preparation and attention to your home.",
+        "Reviewing project details and completed work.",
+        "Discussing scope, estimates, and scheduling before proceeding."
+      ]
+    },
+    "closing": {
+      "heading": "Let's Make Your Home More Beautiful and Functional",
+      "paragraphs": [
+        "Your dream home improvement project can start with a simple conversation.",
+        "Whether you want to modernize your kitchen, renovate your bathroom, improve your flooring, or upgrade your outdoor living space, Sacred Innovations is ready to discuss your ideas."
+      ],
+      "cta": "Contact Sacred Innovations today at (936) 703-8460 or request a project estimate to get started.",
+      "after": [],
+      "signoff": [
+        "Sacred Innovations – Care. Craft. Character.",
+        "Make Your Space, Sacred."
+      ]
+    }
+  },
+  "contact": {
+    "hero": {
+      "h1": "Contact Sacred Innovations – Home Remodeling in Conroe, TX",
+      "h2": "Let's Talk About Your Home Improvement Project",
+      "paragraphs": [
+        "Are you planning a kitchen renovation, bathroom remodel, flooring upgrade, or another home improvement project?",
+        "Sacred Innovations is ready to hear your ideas and help you explore the next steps.",
+        "We work with homeowners and property professionals in Conroe, Texas, and surrounding North Houston communities. Whether you have a detailed renovation plan or just an idea for improving your home, you can contact us to start the conversation."
+      ]
+    },
+    "team": {
+      "heading": "Get in Touch With Our Team",
+      "body": "Have questions about our remodeling services or want to discuss a potential project? Reach out using the contact information below.",
+      "details": [
+        "Phone: (936) 703-8460",
+        "Business: Sacred Innovations LLC",
+        "Location: Conroe, Texas",
+        "Service Area: Conroe, The Woodlands, Montgomery, Willis, Spring, and nearby North Houston communities."
+      ],
+      "outro": "Call us to discuss your project requirements and the best next steps."
+    },
+    "estimate": {
+      "heading": "Request a Home Remodeling Estimate",
+      "paragraphs": [
+        "Every successful renovation starts with understanding the project.",
+        "To help us learn more about your plans, please provide the following information when contacting us:"
+      ],
+      "fields": [
+        "Your full name",
+        "Phone number",
+        "Email address",
+        "Property ZIP code",
+        "Type of remodeling service",
+        "Description of your project",
+        "Preferred project timeline",
+        "Photos of the existing space, if available"
+      ],
+      "outro": "Providing these details helps us understand the work involved and discuss the appropriate next steps."
+    },
+    "services": {
+      "heading": "What Home Improvement Services Can You Contact Us About?",
+      "intro": "Sacred Innovations can discuss a variety of residential remodeling and improvement projects.",
+      "items": [
+        {
+          "title": "Kitchen Remodeling",
+          "body": "Looking to update your kitchen? Contact us about cabinets, countertops, backsplashes, flooring, storage, and kitchen improvements."
+        },
+        {
+          "title": "Bathroom Remodeling",
+          "body": "Planning a bathroom upgrade? Discuss shower renovations, bathtubs, tile, vanities, and other bathroom improvements."
+        },
+        {
+          "title": "Flooring and Tile",
+          "body": "Ask about flooring upgrades, tile installation, luxury vinyl plank, laminate flooring, and related improvements."
+        },
+        {
+          "title": "Painting and Drywall",
+          "body": "Contact us for interior painting, drywall repairs, ceiling improvements, and surface updates."
+        },
+        {
+          "title": "Custom Cabinetry and Built-Ins",
+          "body": "Explore custom storage, shelving, entertainment centers, pantry improvements, and functional built-in features."
+        },
+        {
+          "title": "Outdoor Living and Home Repairs",
+          "body": "Discuss decks, fences, covered patios, handyman repairs, and other property improvements."
+        }
+      ]
+    },
+    "areas": {
+      "heading": "Our Service Areas",
+      "body": "We proudly serve Conroe and surrounding communities in the North Houston area.",
+      "listIntro": "Our service locations include:",
+      "items": [
+        "Conroe, TX",
+        "The Woodlands, TX",
+        "Montgomery, TX",
+        "Willis, TX",
+        "Spring, TX",
+        "Nearby North Houston communities"
+      ],
+      "outro": "Not sure if your property is within our service area? Contact us with your ZIP code to confirm availability."
+    },
+    "steps": {
+      "heading": "What Happens After You Contact Us?",
+      "items": [
+        {
+          "title": "Step 1: Tell Us About Your Project",
+          "body": "Share your ideas, property location, and the improvements you want to make."
+        },
+        {
+          "title": "Step 2: Discuss Your Requirements",
+          "body": "We can review the project details, photos, existing conditions, and the work you have in mind."
+        },
+        {
+          "title": "Step 3: Review the Estimate",
+          "body": "Discuss the proposed scope, materials, project requirements, and estimated costs."
+        },
+        {
+          "title": "Step 4: Discuss Scheduling",
+          "body": "Review material availability, preparation, access, and potential project timing."
+        }
+      ]
+    },
+    "closing": {
+      "heading": "Start Your Home Improvement Project Today",
+      "paragraphs": [
+        "You don't need a complete design or finalized material selections to contact us.",
+        "Send us a few photos, your ZIP code, and a short description of what you want to improve."
+      ],
+      "cta": "Call Sacred Innovations at (936) 703-8460 to discuss your home remodeling project in Conroe, TX.",
+      "after": ["We look forward to hearing about your ideas!"],
+      "signoff": ["Sacred Innovations – Make Your Space, Sacred."]
+    }
+  },
+  "services": {
+    "hero": {
+      "h1": "Services in Conroe, TX – Sacred Innovations",
+      "h2": "Professional Home Improvement and Remodeling Solutions",
+      "paragraphs": [
+        "Are you ready to improve your home? Sacred Innovations provides home remodeling, renovation, repair, and property improvement services in Conroe, Texas, and surrounding North Houston communities.",
+        "From modern kitchen renovations and comfortable bathroom upgrades to custom cabinetry, flooring, painting, and outdoor improvements, we help homeowners explore practical ways to transform their spaces.",
+        "Whether you are planning a single-room renovation or several home improvements, our goal is to understand your vision and discuss the work needed to bring your ideas to life."
+      ]
+    },
+    "list": {
+      "heading": "Our Home Remodeling Services",
+      "items": [
+        {
+          "title": "1. Kitchen Remodeling in Conroe, TX",
+          "paragraphs": [
+            "Your kitchen should be more than a place to prepare meals. It should be a comfortable, functional space where your family can cook, gather, and enjoy everyday moments.",
+            "Sacred Innovations offers kitchen remodeling solutions designed around your home's layout, storage needs, and personal style."
+          ],
+          "listIntro": "Our kitchen improvement services may include:",
+          "bullets": [
+            "Kitchen cabinet installation and upgrades",
+            "Countertop replacement",
+            "Backsplash installation",
+            "Kitchen flooring improvements",
+            "Kitchen painting and finishing",
+            "Storage and layout improvements",
+            "Kitchen island updates",
+            "Complete kitchen renovation projects"
+          ],
+          "outro": "Whether you want a modern kitchen design or a practical update to your existing space, we can discuss your renovation goals.",
+          "cta": "Looking for kitchen remodeling in Conroe, TX? Contact Sacred Innovations to discuss your project."
+        },
+        {
+          "title": "2. Bathroom Remodeling in Conroe, TX",
+          "paragraphs": [
+            "Create a bathroom that combines comfort, functionality, and attractive design.",
+            "Our bathroom remodeling services help homeowners improve outdated spaces and create bathrooms that better suit their daily routines."
+          ],
+          "listIntro": "Bathroom improvement options include:",
+          "bullets": [
+            "Shower remodeling",
+            "Bathtub upgrades",
+            "Bathroom vanity installation",
+            "Bathroom countertop improvements",
+            "Tile installation",
+            "Bathroom flooring",
+            "Storage improvements",
+            "Bathroom painting and finishing",
+            "Full bathroom renovations"
+          ],
+          "outro": "We consider important details such as waterproofing, ventilation, drainage, and existing conditions when discussing bathroom projects.",
+          "cta": "Ready to update your bathroom? Contact Sacred Innovations for bathroom remodeling in Conroe, TX."
+        },
+        {
+          "title": "3. Flooring and Tile Installation",
+          "paragraphs": [
+            "New flooring can completely change the appearance and functionality of your home.",
+            "Sacred Innovations helps homeowners explore flooring and tile improvements that complement their interiors and everyday needs."
+          ],
+          "listIntro": "Our flooring services may include:",
+          "bullets": [
+            "Luxury vinyl plank flooring",
+            "Laminate flooring",
+            "Tile flooring",
+            "Floor replacement",
+            "Flooring repairs",
+            "Surface preparation",
+            "Flooring transitions and finishing",
+            "Interior tile improvements"
+          ],
+          "outro": "We consider the existing subfloor, room conditions, material requirements, and finishing details when planning flooring projects."
+        },
+        {
+          "title": "4. Interior Painting and Drywall Services",
+          "paragraphs": [
+            "Fresh paint and properly finished walls can make your home feel cleaner, brighter, and more inviting.",
+            "We offer painting and drywall improvement services for homeowners looking to refresh their interiors or repair damaged surfaces."
+          ],
+          "listIntro": "Our services may include:",
+          "bullets": [
+            "Interior wall painting",
+            "Ceiling painting",
+            "Drywall installation and repairs",
+            "Drywall patching",
+            "Texture matching",
+            "Ceiling repairs",
+            "Surface preparation",
+            "Interior finish improvements"
+          ],
+          "outro": "Whether you need to refresh one room or update several interior spaces, we can discuss the appropriate work for your home."
+        },
+        {
+          "title": "5. Custom Cabinetry and Built-In Solutions",
+          "paragraphs": [
+            "Smart storage can make a significant difference in how you use your home.",
+            "Sacred Innovations offers custom cabinetry and built-in improvement solutions designed to make spaces more organized, functional, and attractive."
+          ],
+          "listIntro": "Our custom improvement options include:",
+          "bullets": [
+            "Custom cabinets",
+            "Built-in shelving",
+            "Entertainment centers",
+            "Pantry storage improvements",
+            "Home office cabinetry",
+            "Closet storage features",
+            "Custom desks",
+            "Living room built-ins"
+          ],
+          "outro": "We focus on understanding how you use your space and identifying storage solutions that complement your home's design."
+        },
+        {
+          "title": "6. Flex Room and Home Office Improvements",
+          "paragraphs": [
+            "Make better use of the rooms you already have.",
+            "An unused bedroom, loft, garage, or spare room can become a more useful part of your home with thoughtful improvements."
+          ],
+          "listIntro": "We can discuss ideas for:",
+          "bullets": [
+            "Home office spaces",
+            "Media rooms",
+            "Home gyms",
+            "Study areas",
+            "Multi-purpose rooms",
+            "Personal retreats",
+            "Additional storage solutions"
+          ],
+          "outro": "Our goal is to help you create a space that supports your lifestyle and makes better use of your available square footage."
+        },
+        {
+          "title": "7. Decks, Fences, and Outdoor Living",
+          "paragraphs": [
+            "Your outdoor space should be just as comfortable and functional as your interior.",
+            "Sacred Innovations provides outdoor improvement services for homeowners looking to enhance their yards, patios, and exterior living areas."
+          ],
+          "listIntro": "Outdoor services may include:",
+          "bullets": [
+            "Deck construction and improvements",
+            "Fence installation and upgrades",
+            "Cedar privacy fencing",
+            "Covered patios",
+            "Screened porches",
+            "Outdoor kitchens",
+            "Custom outdoor features",
+            "Exterior space improvements"
+          ],
+          "outro": "We consider property boundaries, drainage, ground conditions, access, and intended use when discussing outdoor projects."
+        },
+        {
+          "title": "8. Handyman Repairs and Home Improvements",
+          "paragraphs": [
+            "Not every home improvement requires a complete renovation.",
+            "Sacred Innovations also offers smaller repair and improvement projects that help maintain your property and improve everyday convenience."
+          ],
+          "listIntro": "Our handyman services may include:",
+          "bullets": [
+            "TV mounting",
+            "Concealed cable installation",
+            "Ceiling fan installation",
+            "Smart lock installation",
+            "Door repairs and improvements",
+            "Trim repairs",
+            "Drywall patches",
+            "General home maintenance tasks"
+          ],
+          "outro": "You can share multiple repair needs in one inquiry so the related work can be reviewed together."
+        },
+        {
+          "title": "9. Rental Property and Investor Improvements",
+          "paragraphs": [
+            "Property owners and investors often need practical improvements to prepare homes for new tenants or future sales."
+          ],
+          "listIntro": "Sacred Innovations can discuss property improvement projects such as:",
+          "bullets": [
+            "Rental property make-ready work",
+            "Pre-sale home updates",
+            "Interior repairs",
+            "Flooring improvements",
+            "Painting and drywall work",
+            "Property rehabilitation",
+            "General property maintenance"
+          ],
+          "outro": "Share your property details and task list to discuss the work involved."
+        },
+        {
+          "title": "10. Commercial Renovations",
+          "paragraphs": [
+            "A functional, attractive commercial space can make a positive impression on customers, employees, and visitors.",
+            "Sacred Innovations also lists commercial improvement services for selected projects."
+          ],
+          "listIntro": "Potential project types include:",
+          "bullets": [
+            "Interior updates",
+            "Painting and drywall improvements",
+            "Flooring upgrades",
+            "General repairs",
+            "Custom built-in features",
+            "Commercial property improvements"
+          ],
+          "outro": "Contact us to discuss your commercial project's requirements and availability."
+        }
+      ]
+    },
+    "why": {
+      "heading": "Why Choose Sacred Innovations for Home Remodeling?",
+      "paragraphs": [
+        "Choosing the right remodeling company is important for achieving a successful project.",
+        "At Sacred Innovations, we focus on:"
+      ],
+      "items": [
+        "Thoughtful Project Planning: Understand the scope, materials, existing conditions, and project requirements before work begins.",
+        "Attention to Detail: Consider the small details that affect the appearance, fit, and functionality of the finished space.",
+        "Care for Your Home: Discuss work-area preparation, furniture protection, access routes, and household arrangements.",
+        "Clear Project Communication: Review estimates, inclusions, exclusions, selections, and scheduling expectations.",
+        "Practical Solutions: Explore improvements that support your home's layout, storage, appearance, and everyday use."
+      ]
+    },
+    "areas": {
+      "heading": "Our Home Remodeling Service Areas",
+      "body": "Sacred Innovations is based in Conroe, Texas, and serves surrounding communities throughout North Houston.",
+      "listIntro": "Our service areas include:",
+      "items": [
+        "Conroe, TX",
+        "The Woodlands, TX",
+        "Montgomery, TX",
+        "Willis, TX",
+        "Spring, TX",
+        "Nearby North Houston communities"
+      ],
+      "outro": "If you are located near these areas, contact us with your property ZIP code to discuss project availability."
+    },
+    "faq": {
+      "heading": "Frequently Asked Questions",
+      "items": [
+        {
+          "q": "How much does home remodeling cost in Conroe, TX?",
+          "a": "The cost depends on the type of renovation, project size, materials, existing conditions, preparation, and installation requirements. Contact us with photos and a description of your project to discuss an estimate."
+        },
+        {
+          "q": "Do you offer kitchen and bathroom remodeling?",
+          "a": "Yes. Kitchen and bathroom remodeling are among the residential services listed by Sacred Innovations. Projects may include cabinetry, countertops, tile, flooring, showers, vanities, and related improvements."
+        },
+        {
+          "q": "Can I combine multiple home improvement services?",
+          "a": "Yes. You can submit a list of several improvements, such as painting, flooring, drywall repairs, and cabinetry. The related work can be reviewed together."
+        },
+        {
+          "q": "Do you serve areas outside Conroe?",
+          "a": "Sacred Innovations serves Conroe and surrounding North Houston communities, including The Woodlands, Montgomery, Willis, and Spring. Contact us with your ZIP code to confirm availability."
+        },
+        {
+          "q": "How do I request a remodeling estimate?",
+          "a": "Call (936) 703-8460 or use our contact page. Include your property ZIP code, photos, project description, and preferred timeline."
+        },
+        {
+          "q": "Do I need to have a complete design before contacting you?",
+          "a": "No. You can start with a few photos and a general idea of what you want to improve. Project details, materials, and measurements can be discussed as the project develops."
+        }
+      ]
+    },
+    "closing": {
+      "heading": "Let's Start Your Home Remodeling Project",
+      "paragraphs": [
+        "Your home improvement journey starts with a conversation.",
+        "Whether you are interested in kitchen remodeling, bathroom renovations, custom cabinetry, flooring, painting, or outdoor improvements, Sacred Innovations is ready to discuss your plans."
+      ],
+      "cta": "Call (936) 703-8460 or contact Sacred Innovations today to discuss your home remodeling project in Conroe, TX.",
+      "after": [],
+      "signoff": [
+        "Sacred Innovations – Care. Craft. Character.",
+        "Make Your Space, Sacred."
+      ]
+    }
+  }
+}

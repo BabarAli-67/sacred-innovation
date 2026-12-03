@@ -105,9 +105,17 @@ export const heroPhases: readonly Phase[] = [
   },
 ] as const;
 
+/**
+ * Site navigation. Root-relative so the same links work from every page:
+ * Services opens the /services page; the rest are sections of the home page
+ * ("/#process" is a same-page jump when already on the home page).
+ */
 export const nav = [
-  { href: "#services", label: "Services" },
-  { href: "#process", label: "Process" },
-  { href: "#areas", label: "Service area" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/services", label: "Services" },
+  { href: "/#process", label: "Process" },
+  { href: "/#areas", label: "Service area" },
+  { href: "/#faq", label: "FAQ" },
 ] as const;
+
+/** Where every "Request a Project Estimate" button leads: the contact page's form. */
+export const estimatePath = "/contact#estimate";
