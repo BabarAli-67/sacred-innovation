@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
+import Navbar from "@/components/Navbar";
 import { brand } from "@/lib/brand";
 import { framePath, PRIORITY_COUNT } from "@/lib/frames";
 import seo from "@/content/seo.json";
@@ -89,6 +90,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           the resulting warning for this element's own attributes only — it
           does not extend to any child, so real mismatches still surface. */}
       <body suppressHydrationWarning className="bg-ink text-ink min-h-full">
+        {/* The one site-wide navigation bar, on every route (pages render
+            only their own content and footer). */}
+        <Navbar />
         {children}
       </body>
     </html>

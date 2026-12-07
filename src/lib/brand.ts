@@ -106,15 +106,44 @@ export const heroPhases: readonly Phase[] = [
 ] as const;
 
 /**
- * Site navigation. Root-relative so the same links work from every page:
- * Services opens the /services page; the rest are sections of the home page
- * ("/#process" is a same-page jump when already on the home page).
+ * The navigation bar's links, the same in the desktop bar and the mobile
+ * menu on every page: the three pages. The logo links home.
  */
 export const nav = [
+  { href: "/about", label: "About" },
+  { href: "/services", label: "Services" },
+  { href: "/contact", label: "Contact" },
+] as const;
+
+/**
+ * The service detail pages, in menu order: the Services menu in the navbar
+ * (desktop dropdown and mobile menu) lists them under Services. Each URL is
+ * the one its brief asks for (lower-cased); the copy lives in
+ * src/content/service-pages.json under the same id.
+ */
+export const servicePages = [
+  { id: "home", href: "/best-home-remodeling-service-worldwide", label: "Home Remodeling" },
+  { id: "kitchen", href: "/kitchen-remodeling-usa", label: "Kitchen Remodeling" },
+  { id: "bathroom", href: "/bathroom-remodeling-worldwide", label: "Bathroom Remodeling" },
+  { id: "tile", href: "/tile-installation-conroe-tx", label: "Tile Installation" },
+  { id: "cabinet", href: "/custom-cabinetry-built-ins", label: "Cabinet Installation" },
+  { id: "deck", href: "/services/decks-fences-outdoor-living", label: "Deck and Fencing" },
+] as const;
+
+export type ServicePageId = (typeof servicePages)[number]["id"];
+
+/**
+ * The footer's Explore column: the three pages plus the home page's Process,
+ * Service area and FAQ sections. Root-relative so every link works from every
+ * page ("/#process" is a same-page jump when already on the home page).
+ */
+export const footerNav = [
+  { href: "/about", label: "About" },
   { href: "/services", label: "Services" },
   { href: "/#process", label: "Process" },
   { href: "/#areas", label: "Service area" },
   { href: "/#faq", label: "FAQ" },
+  { href: "/contact", label: "Contact" },
 ] as const;
 
 /** Where every "Request a Project Estimate" button leads: the contact page's form. */

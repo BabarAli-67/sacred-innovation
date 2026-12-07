@@ -43,6 +43,7 @@ export function KineticTitle({
   id,
   className = "",
   delay = 0,
+  breakAfter = [],
 }: {
   text: string;
   as?: "h1" | "h2" | "p";
@@ -50,6 +51,12 @@ export function KineticTitle({
   className?: string;
   /** Offset, in words, so a second line can follow the first. */
   delay?: number;
+  /**
+   * Words after which the line breaks from 640px up (the space stays, so
+   * the heading's text is unchanged). For a long title whose halves read
+   * as two lines.
+   */
+  breakAfter?: readonly string[];
 }) {
   // Word groups: normally one word each; a lone dash joins the group before.
   const groups: { start: number; words: string[] }[] = [];
@@ -84,6 +91,9 @@ export function KineticTitle({
             word(g.words[0], g.start)
           )}
           {gi < groups.length - 1 ? " " : null}
+          {gi < groups.length - 1 && breakAfter.includes(g.words[g.words.length - 1]) ? (
+            <br className="hidden sm:inline" />
+          ) : null}
         </Fragment>
       ))}
     </Tag>
@@ -96,18 +106,36 @@ const linkClass: Record<Tone, string> = {
   dark: "rounded-[1px] font-medium text-white underline decoration-sacred decoration-[0.08em] underline-offset-[0.22em] transition-colors duration-200 hover:text-sacred",
 };
 
+const emphasisClass: Record<Tone, string> = {
+  light: "font-semibold text-ink",
+  dark: "font-semibold text-white",
+};
+
 /**
  * Renders a sentence from the document with some of its own phrases turned
  * into links (the phone number, "request a project estimate", "contact
  * page"…). The words are untouched: a link wraps the matched phrase as is.
+ * `emphasis` phrases are set in bold where the document bolds them (a
+ * page's keyword), again without changing a word.
  */
-export function Linked({ text, rules = [], tone = "light" }: { text: string; rules?: LinkRule[]; tone?: Tone }) {
+export function Linked({
+  text,
+  rules = [],
+  tone = "light",
+  emphasis = [],
+}: {
+  text: string;
+  rules?: readonly LinkRule[];
+  tone?: Tone;
+  emphasis?: readonly string[];
+}) {
   const out: ReactNode[] = [];
   let rest = text;
   let key = 0;
+  const all: LinkRule[] = [...rules, ...emphasis.map((match) => ({ match, href: "" }))];
   while (rest) {
     let best: { at: number; rule: LinkRule } | null = null;
-    for (const rule of rules) {
+    for (const rule of all) {
       const at = rest.indexOf(rule.match);
       if (at >= 0 && (!best || at < best.at)) best = { at, rule };
     }
@@ -117,6 +145,15 @@ export function Linked({ text, rules = [], tone = "light" }: { text: string; rul
     }
     if (best.at > 0) out.push(rest.slice(0, best.at));
     const { match, href } = best.rule;
+    if (!href) {
+      out.push(
+        <strong key={key++} className={emphasisClass[tone]}>
+          {match}
+        </strong>,
+      );
+      rest = rest.slice(best.at + match.length);
+      continue;
+    }
     // Never break a phone number across lines.
     const cls = href.startsWith("tel:") ? `${linkClass[tone]} whitespace-nowrap` : linkClass[tone];
     out.push(
@@ -147,7 +184,7 @@ export function Labelled({
 }: {
   text: string;
   labelClassName?: string;
-  rules?: LinkRule[];
+  rules?: readonly LinkRule[];
   tone?: Tone;
 }) {
   const { label, rest } = splitLabel(text);

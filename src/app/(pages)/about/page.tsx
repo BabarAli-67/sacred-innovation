@@ -1,5 +1,4 @@
 import type { CSSProperties } from "react";
-import Navbar from "@/components/Navbar";
 import ScrollReveal from "@/components/ScrollReveal";
 import SacredFooter from "@/components/sections/SacredFooter";
 import ClosingBlock from "@/components/pages/ClosingBlock";
@@ -41,7 +40,6 @@ const servicePreviews = [
 export default function AboutPage() {
   return (
     <>
-      <Navbar />
       <ScrollReveal />
 
       <main id="story" className="bg-paper">

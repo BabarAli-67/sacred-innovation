@@ -3,7 +3,8 @@ import { Eyebrow, KineticTitle, SHELL } from "./primitives";
 
 type Props = {
   h1: string;
-  h2: string;
+  /** Optional: the service detail pages open with the H1 alone. */
+  h2?: string;
   paragraphs: readonly string[];
   /** Right-hand column at lg: a photograph, a contact card… */
   aside?: ReactNode;
@@ -11,6 +12,10 @@ type Props = {
   children?: ReactNode;
   /** Grid placement of the aside column at lg. */
   asideClassName?: string;
+  /** Size and measure of the H1, for titles much longer than the default. */
+  titleClassName?: string;
+  /** Words the H1 breaks after from 640px up (see KineticTitle). */
+  breakAfter?: readonly string[];
 };
 
 /**
@@ -19,7 +24,16 @@ type Props = {
  * the site's transparent navbar reads over it, and at least a screen tall so
  * the bar has turned solid before any light section reaches it.
  */
-export default function PageHero({ h1, h2, paragraphs, aside, children, asideClassName = "lg:col-span-7" }: Props) {
+export default function PageHero({
+  h1,
+  h2,
+  paragraphs,
+  aside,
+  children,
+  asideClassName = "lg:col-span-7",
+  titleClassName = "max-w-[15em] text-[clamp(2.5rem,6.2vw,6.25rem)]",
+  breakAfter,
+}: Props) {
   const wordCount = h1.split(" ").length;
   // The copy starts as the title's last words are landing.
   const after = (n: number) => ({ "--d": `${Math.round(wordCount * 55 + 380 + n * 110)}ms` }) as CSSProperties;
@@ -49,18 +63,21 @@ export default function PageHero({ h1, h2, paragraphs, aside, children, asideCla
         <KineticTitle
           text={h1}
           id="page-title"
-          className="mt-8 max-w-[15em] font-display text-[clamp(2.5rem,6.2vw,6.25rem)] leading-[1.02] text-balance text-white"
+          breakAfter={breakAfter}
+          className={`mt-8 font-display leading-[1.02] text-balance text-white ${titleClassName}`}
         />
 
         <div className="mt-12 grid gap-12 lg:mt-20 lg:grid-cols-12 lg:gap-16">
           <div className={aside ? "lg:col-span-5" : "lg:col-span-7"}>
-            <h2
-              className="rise-in font-display text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.14] text-balance text-white"
-              style={after(0)}
-            >
-              {h2}
-            </h2>
-            <span aria-hidden className="rise-in mt-7 block h-px w-16 bg-sacred" style={after(1)} />
+            {h2 ? (
+              <h2
+                className="rise-in mb-7 font-display text-[clamp(1.5rem,2.5vw,2.25rem)] leading-[1.14] text-balance text-white"
+                style={after(0)}
+              >
+                {h2}
+              </h2>
+            ) : null}
+            <span aria-hidden className="rise-in block h-px w-16 bg-sacred" style={after(1)} />
             {paragraphs.map((p, i) => (
               <p
                 key={i}

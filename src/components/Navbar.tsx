@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { brand, contact, estimatePath, heroEntry, nav } from "@/lib/brand";
+import { brand, contact, estimatePath, heroEntry, nav, servicePages } from "@/lib/brand";
 
 function PhoneIcon({ className }: { className?: string }) {
   return (
@@ -21,16 +22,57 @@ function PhoneIcon({ className }: { className?: string }) {
   );
 }
 
+function Chevron({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="square"
+      aria-hidden
+      className={className}
+    >
+      <path d="M6 9.5l6 6 6-6" />
+    </svg>
+  );
+}
+
+const SERVICES = "/services";
+const pad = (i: number) => String(i + 1).padStart(2, "0");
+
+/**
+ * The site-wide navigation bar, rendered once by the root layout so every
+ * route gets the same bar: logo, links, phone button, estimate button and,
+ * below lg, the menu button that opens the same links as a panel.
+ *
+ * The three links sit in the bar from lg (1024px), the width at which both
+ * buttons fit beside them; below that they live in the menu panel, and the
+ * phone button (from sm) stays in the bar.
+ *
+ * Services also opens the service detail pages: a dropdown beside the link
+ * on desktop (pointer, click or keyboard), and a sub-list under it in the
+ * menu panel.
+ */
 export default function Navbar() {
+  const pathname = usePathname();
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
+  // Desktop services dropdown.
+  const [menu, setMenu] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeTimer = useRef(0);
+  // Mobile services sub-list: open by default on a service page, until toggled.
+  const [subList, setSubList] = useState<boolean | null>(null);
 
   // Transparent for the whole hero sequence; solid only once the hero has
   // scrolled completely out from under the bar, i.e. the next section is
   // what sits beneath it. Measured from the hero's own rect, so it holds at
-  // any hero height (340vh / 400vh) and after a resize.
+  // any hero height (340vh / 400vh) and after a resize. Re-measured on every
+  // route change, since the bar stays mounted between pages.
   useEffect(() => {
     let raf = 0;
     const update = () => {
@@ -55,7 +97,47 @@ export default function Navbar() {
       window.removeEventListener("resize", onScroll);
       if (raf) window.cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [pathname]);
+
+  /** A link is current on its own page (and any page below it). */
+  const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const onServicePage = servicePages.some((p) => p.href === pathname);
+  /** Services reads as the current section on /services and on every service page. */
+  const inSection = (href: string) => isCurrent(href) || (href === SERVICES && onServicePage);
+  /** aria-current only on the page itself. */
+  const isPage = (href: string) => (href === SERVICES ? pathname === SERVICES : isCurrent(href));
+  const subListOpen = subList ?? onServicePage;
+
+  const openMenu = () => {
+    window.clearTimeout(closeTimer.current);
+    setMenu(true);
+  };
+  const closeMenuSoon = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setMenu(false), 140);
+  };
+
+  // Desktop dropdown: close on Escape (focus back to its button) or on a
+  // press anywhere outside it.
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMenu(false);
+      menuButtonRef.current?.focus();
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenu(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("pointerdown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onDown);
+    };
+  }, [menu]);
+
+  useEffect(() => () => window.clearTimeout(closeTimer.current), []);
 
   // Mobile panel: lock the page, close on Escape, move focus in.
   useEffect(() => {
@@ -128,17 +210,99 @@ export default function Navbar() {
           </span>
         </a>
 
-        <nav aria-label="Primary" className="hidden items-center gap-9 md:flex">
-          {nav.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              className="group relative py-2 font-sans text-sm text-white/75 transition-colors duration-200 hover:text-white"
-            >
-              {item.label}
-              <span className="absolute inset-x-0 -bottom-0.5 h-px origin-left scale-x-0 bg-sacred transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100" />
-            </a>
-          ))}
+        <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex xl:gap-9">
+          {nav.map((item) => {
+            const current = inSection(item.href);
+            const link = (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isPage(item.href) ? "page" : undefined}
+                className={[
+                  "group relative py-2 font-sans text-sm whitespace-nowrap transition-colors duration-200 hover:text-white",
+                  current || (item.href === SERVICES && menu) ? "text-white" : "text-white/75",
+                ].join(" ")}
+              >
+                {item.label}
+                <span
+                  className={[
+                    "absolute inset-x-0 -bottom-0.5 h-px origin-left bg-sacred transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100",
+                    current || (item.href === SERVICES && menu) ? "scale-x-100" : "scale-x-0",
+                  ].join(" ")}
+                />
+              </a>
+            );
+            if (item.href !== SERVICES) return link;
+            return (
+              <div
+                key={item.href}
+                ref={menuRef}
+                className="relative flex items-center gap-1"
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") openMenu();
+                }}
+                onPointerLeave={(e) => {
+                  if (e.pointerType === "mouse") closeMenuSoon();
+                }}
+                onBlur={(e) => {
+                  if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(false);
+                }}
+              >
+                {link}
+                <button
+                  ref={menuButtonRef}
+                  type="button"
+                  aria-expanded={menu}
+                  aria-controls="services-menu"
+                  aria-label="Service pages"
+                  onClick={(e) => {
+                    // A mouse has already opened it by pointing, so a click
+                    // keeps it open; keyboard and touch toggle it.
+                    if ((e.nativeEvent as PointerEvent).pointerType === "mouse") openMenu();
+                    else setMenu((v) => !v);
+                  }}
+                  className="inline-flex size-6 cursor-pointer items-center justify-center text-white/60 transition-colors duration-200 hover:text-white"
+                >
+                  <Chevron
+                    className={`size-3.5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${menu ? "rotate-180" : ""}`}
+                  />
+                </button>
+
+                <div
+                  id="services-menu"
+                  className={[
+                    "absolute top-full left-1/2 -translate-x-1/2 pt-4 transition-[opacity,translate,visibility] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                    menu ? "visible translate-y-0 opacity-100" : "pointer-events-none invisible -translate-y-1.5 opacity-0",
+                  ].join(" ")}
+                >
+                  <ul className="grid w-[33rem] grid-cols-2 gap-x-2 border border-white/10 bg-ink p-3 shadow-[0_28px_60px_-24px_rgb(0_0_0/0.7)]">
+                    {servicePages.map((page, i) => {
+                      const here = pathname === page.href;
+                      return (
+                        <li key={page.href}>
+                          <a
+                            href={page.href}
+                            aria-current={here ? "page" : undefined}
+                            className="group/sm flex items-center gap-4 px-4 py-3.5 transition-colors duration-200 hover:bg-white/[0.05] focus-visible:bg-white/[0.05]"
+                          >
+                            <span aria-hidden className="w-5 shrink-0 font-sans text-[0.6875rem] tracking-[0.18em] text-sacred tabular-nums">
+                              {pad(i)}
+                            </span>
+                            <span
+                              className={`flex-1 font-sans text-sm whitespace-nowrap transition-[color,translate] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/sm:translate-x-0.5 group-hover/sm:text-white ${here ? "text-white" : "text-white/75"}`}
+                            >
+                              {page.label}
+                            </span>
+                            {here ? <span aria-hidden className="block size-1.5 shrink-0 bg-sacred" /> : null}
+                          </a>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -148,7 +312,7 @@ export default function Navbar() {
           <a
             href={contact.phoneHref}
             aria-label={heroEntry.phoneCta}
-            className="hidden h-11 cursor-pointer items-center gap-2 border border-white/20 px-4 font-sans text-sm font-medium text-white transition-colors duration-200 hover:border-sacred hover:text-white sm:inline-flex"
+            className="hidden h-11 cursor-pointer items-center gap-2 border border-white/20 px-4 font-sans text-sm font-medium whitespace-nowrap text-white transition-colors duration-200 hover:border-sacred hover:text-white sm:inline-flex"
           >
             <PhoneIcon className="size-4 text-sacred" />
             <span className="lg:hidden">{contact.phoneDisplay}</span>
@@ -157,7 +321,7 @@ export default function Navbar() {
 
           <a
             href={estimatePath}
-            className="hidden h-11 cursor-pointer items-center bg-sacred px-5 font-sans text-sm font-medium text-white transition-colors duration-200 hover:bg-ember lg:inline-flex"
+            className="hidden h-11 cursor-pointer items-center bg-sacred px-5 font-sans text-sm font-medium whitespace-nowrap text-white transition-colors duration-200 hover:bg-ember lg:inline-flex"
           >
             {heroEntry.primaryCta}
           </a>
@@ -168,7 +332,7 @@ export default function Navbar() {
             aria-controls="mobile-nav"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
-            className="inline-flex size-11 cursor-pointer items-center justify-center text-white md:hidden"
+            className="inline-flex size-11 cursor-pointer items-center justify-center text-white lg:hidden"
           >
             <svg
               viewBox="0 0 24 24"
@@ -195,39 +359,95 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile panel */}
+      {/* Menu panel (below lg). Scrolls on its own when taller than the
+          screen, since the page behind it is locked while it is open. */}
       <div
         id="mobile-nav"
         ref={panelRef}
         hidden={!open}
-        className="border-t border-white/10 bg-ink md:hidden"
+        className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain border-t border-white/10 bg-ink lg:hidden"
       >
-        <nav aria-label="Primary mobile" className="flex flex-col px-6 py-4">
-          {nav.map((item) => (
+        <nav
+          aria-label="Primary mobile"
+          className="mx-auto flex max-w-[90rem] flex-col px-6 py-4 sm:px-10"
+        >
+          {nav.map((item) => {
+            const current = isPage(item.href);
+            const link = (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={current ? "page" : undefined}
+                onClick={() => setOpen(false)}
+                className={[
+                  "flex flex-1 items-center justify-between gap-4 py-4 font-display text-2xl text-white",
+                  item.href === SERVICES ? "" : "border-b border-white/8",
+                ].join(" ")}
+              >
+                {item.label}
+                {current ? <span aria-hidden className="block size-2 shrink-0 bg-sacred" /> : null}
+              </a>
+            );
+            if (item.href !== SERVICES) return link;
+            return (
+              <div key={item.href} className="border-b border-white/8">
+                <div className="flex items-center gap-3">
+                  {link}
+                  <button
+                    type="button"
+                    aria-expanded={subListOpen}
+                    aria-controls="mobile-services"
+                    aria-label="Service pages"
+                    onClick={() => setSubList(!subListOpen)}
+                    className="-mr-2.5 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center text-white/70 transition-colors duration-200 hover:text-white"
+                  >
+                    <Chevron
+                      className={`size-5 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${subListOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
+                </div>
+                <ul id="mobile-services" hidden={!subListOpen} className="pb-4">
+                  {servicePages.map((page, i) => {
+                    const here = pathname === page.href;
+                    return (
+                      <li key={page.href}>
+                        <a
+                          href={page.href}
+                          aria-current={here ? "page" : undefined}
+                          onClick={() => setOpen(false)}
+                          className={`flex min-h-11 items-center gap-4 py-2 font-sans text-base transition-colors duration-200 hover:text-white ${here ? "text-white" : "text-white/70"}`}
+                        >
+                          <span aria-hidden className="w-6 shrink-0 font-sans text-[0.6875rem] tracking-[0.18em] text-sacred tabular-nums">
+                            {pad(i)}
+                          </span>
+                          <span className="flex-1">{page.label}</span>
+                          {here ? <span aria-hidden className="block size-1.5 shrink-0 bg-sacred" /> : null}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })}
+          {/* Stacked on phones, side by side once there is room. */}
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
             <a
-              key={item.href}
-              href={item.href}
+              href={estimatePath}
               onClick={() => setOpen(false)}
-              className="border-b border-white/8 py-4 font-display text-2xl text-white"
+              className="inline-flex h-12 items-center justify-center bg-sacred px-5 text-center font-sans text-sm font-medium text-white transition-colors duration-200 hover:bg-ember"
             >
-              {item.label}
+              {heroEntry.primaryCta}
             </a>
-          ))}
-          <a
-            href={estimatePath}
-            onClick={() => setOpen(false)}
-            className="mt-6 inline-flex h-12 items-center justify-center bg-sacred px-5 text-center font-sans text-sm font-medium text-white"
-          >
-            {heroEntry.primaryCta}
-          </a>
-          <a
-            href={contact.phoneHref}
-            onClick={() => setOpen(false)}
-            className="mt-3 inline-flex h-12 items-center justify-center gap-2.5 border border-white/20 px-5 font-sans text-sm font-medium text-white"
-          >
-            <PhoneIcon className="size-4 text-sacred" />
-            {heroEntry.phoneCta}
-          </a>
+            <a
+              href={contact.phoneHref}
+              onClick={() => setOpen(false)}
+              className="inline-flex h-12 items-center justify-center gap-2.5 border border-white/20 px-5 font-sans text-sm font-medium text-white transition-colors duration-200 hover:border-sacred"
+            >
+              <PhoneIcon className="size-4 text-sacred" />
+              {heroEntry.phoneCta}
+            </a>
+          </div>
         </nav>
       </div>
     </header>

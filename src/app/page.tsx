@@ -1,5 +1,4 @@
 import HeroScrollytelling from "@/components/HeroScrollytelling";
-import Navbar from "@/components/Navbar";
 import ScrollReveal from "@/components/ScrollReveal";
 import SacredFooter from "@/components/sections/SacredFooter";
 import CostSection from "@/components/sections/CostSection";
@@ -43,10 +42,9 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <Navbar />
       <ScrollReveal />
 
-      <main>
+      <main id="story">
         {/* Finalised — do not modify. */}
         <HeroScrollytelling />
 

@@ -48,10 +48,18 @@ const REGION = { cx: W / 2, cy: H / 2, rx: round(SPAN_X / 2 + 70), ry: round(SPA
 type Props = {
   /** Section heading and body, rendered by the page. */
   children: ReactNode;
+  /** The short line that introduces the list; empty when the body already does. */
   listIntro: string;
   /** The six service-area bullets, in document order: five towns, then the wider area. */
   items: readonly string[];
   outro: ReactNode;
+  /** Further paragraphs after the outro. */
+  after?: ReactNode;
+  /**
+   * The five map labels (Conroe first, then The Woodlands, Montgomery,
+   * Willis, Spring). Defaults to the list items without ", TX" / ", Texas".
+   */
+  names?: readonly string[];
   tone?: "linen" | "paper";
 };
 
@@ -64,7 +72,7 @@ type Props = {
  * The map is a picture of the list, so it is hidden from screen readers; the
  * list carries the content. Nothing about it depends on hover.
  */
-export default function ServiceAreaMap({ children, listIntro, items, outro, tone = "linen" }: Props) {
+export default function ServiceAreaMap({ children, listIntro, items, outro, after, names: labels, tone = "linen" }: Props) {
   const mapRef = useRef<HTMLDivElement | null>(null);
   const [drawn, setDrawn] = useState(false);
   const [active, setActive] = useState<number | null>(null);
@@ -90,17 +98,19 @@ export default function ServiceAreaMap({ children, listIntro, items, outro, tone
   }, []);
 
   const regionIndex = items.length - 1;
-  const names = items.slice(0, POINTS.length).map((s) => s.replace(/, TX$/, ""));
+  const names = labels ?? items.slice(0, POINTS.length).map((s) => s.replace(/, (TX|Texas)$/, ""));
 
   return (
     <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
       <div className="lg:col-span-5">
         {children}
 
-        <p data-reveal className="mt-10 font-sans text-sm font-medium tracking-[0.02em] text-ink">
-          {listIntro}
-        </p>
-        <ul className="mt-4 border-t border-ink/12" onPointerLeave={() => setActive(null)}>
+        {listIntro ? (
+          <p data-reveal className="mt-10 font-sans text-sm font-medium tracking-[0.02em] text-ink">
+            {listIntro}
+          </p>
+        ) : null}
+        <ul className={`${listIntro ? "mt-4" : "mt-10"} border-t border-ink/12`} onPointerLeave={() => setActive(null)}>
           {items.map((item, i) => (
             <li
               key={item}
@@ -127,6 +137,7 @@ export default function ServiceAreaMap({ children, listIntro, items, outro, tone
         <p data-reveal className="mt-8 font-sans text-base leading-relaxed text-pretty text-ink/70">
           {outro}
         </p>
+        {after}
       </div>
 
       <div className="lg:col-span-7">
