@@ -1,5 +1,5 @@
-/* Voice assistant widget: level bars, the connecting wave, the live ring
-   on the launcher. Everything here eases off under reduced motion. */
+/* Voice assistant widget: level bars and the connecting wave. Both ease
+   off under reduced motion. */
 
 .vc-bar {
   scale: 1 calc(0.12 + var(--lv, 0) * 0.88);
@@ -23,28 +23,6 @@
   }
 }
 
-/* The launcher while a call runs with the panel closed: a red ring that
-   breathes out from the button. */
-.vc-live::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border: 1px solid var(--color-sacred);
-  pointer-events: none;
-  animation: vc-ring 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@keyframes vc-ring {
-  from {
-    opacity: 0.9;
-    scale: 1;
-  }
-  to {
-    opacity: 0;
-    scale: 1.35;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .vc-bar {
     transition: none;
@@ -52,9 +30,5 @@
   .vc-levels[data-state="connecting"] .vc-bar {
     animation: none;
     scale: 1 0.4;
-  }
-  .vc-live::after {
-    animation: none;
-    opacity: 1;
   }
 }

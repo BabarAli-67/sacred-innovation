@@ -1,23 +1,32 @@
 import {
   CALL_CONNECTED_CUE,
+  IDLE_TIMEOUT_MS,
+  IDLE_WARNING_MS,
   INPUT_SAMPLE_RATE,
-  MAX_CALL_MS,
+  MAX_SESSION_MS,
   OUTPUT_SAMPLE_RATE,
   VOICE_SESSION_PATH,
   type VoiceSessionGrant,
+  type VoiceSessionRefusal,
 } from "./protocol";
 
 /**
- * One voice call with the Gemini Live API, in the browser, over a
+ * One voice session with the Gemini Live API, in the browser, over a
  * WebSocket the browser opens itself with a single-use pass from
  * /api/voice/session (the API key stays on the server).
  *
  *   mic → capture worklet (16 kHz PCM) → WebSocket → Live API
  *   Live API → WebSocket → player worklet (24 kHz PCM) → speakers
  *
- * Barge-in: the API listens for speech while it talks; when the caller
+ * Barge-in: the API listens for speech while it talks; when the visitor
  * starts speaking it stops generating and sends `interrupted`, and the
  * player drops everything queued at once.
+ *
+ * Usage limits, so no session runs on unattended: it ends itself after
+ * IDLE_TIMEOUT_MS without speech from either side or a button press, at
+ * MAX_SESSION_MS whatever happens, and the moment the tab is hidden or the
+ * page is left. Ending always releases the socket, the microphone and the
+ * audio graph.
  *
  * The class knows nothing about React: the widget subscribes to its
  * snapshot (useSyncExternalStore) and reads its levels each frame.
@@ -25,7 +34,7 @@ import {
 
 export type CallState = "idle" | "connecting" | "listening" | "speaking" | "error";
 
-/** Why a call could not start or did not last. */
+/** Why a session could not start or did not last. */
 export type CallProblem =
   | "unsupported"
   | "insecure"
@@ -35,28 +44,53 @@ export type CallProblem =
   | "mic-lost"
   | "unavailable"
   | "rate-limited"
+  | "busy"
+  | "quota"
   | "connect-failed"
   | "connection-lost";
 
-/** Why a call that went fine came to an end without the caller ending it. */
-export type CallNotice = "time-limit";
+/** Why a session that went fine ended without the visitor ending it. */
+export type CallNotice = "time-limit" | "inactive" | "hidden";
 
 export type CallSnapshot = {
   state: CallState;
   muted: boolean;
   problem: CallProblem | null;
   notice: CallNotice | null;
+  /** Nothing heard for a while: the session is about to end itself. */
+  idleWarning: boolean;
+  /** When the running session hits its time cap (epoch ms). */
+  endsAt: number | null;
+  /** After a refusal, when a new session may be requested (epoch ms). */
+  retryAt: number | null;
 };
 
-const IDLE: CallSnapshot = { state: "idle", muted: false, problem: null, notice: null };
+const IDLE: CallSnapshot = {
+  state: "idle",
+  muted: false,
+  problem: null,
+  notice: null,
+  idleWarning: false,
+  endsAt: null,
+  retryAt: null,
+};
 
 const CONNECT_TIMEOUT_MS = 12_000;
 const CHUNK_MS = 40;
 /** Past this much unsent data the network is not keeping up; drop mic chunks rather than lag. */
 const MAX_BUFFERED_BYTES = 256 * 1024;
+/** Mic loudness (RMS, 0–1) that counts as the visitor speaking, held for SPEECH_CHUNKS chunks in a row. */
+const SPEECH_LEVEL = 0.02;
+const SPEECH_CHUNKS = 3;
+const IDLE_CHECK_MS = 500;
+/** A close from the API whose reason mentions these means the key's quota is spent. */
+const QUOTA_REASON = /quota|resource[\s_-]*exhausted|rate[\s_-]*limit/i;
 
 class CallError extends Error {
-  constructor(readonly problem: CallProblem) {
+  constructor(
+    readonly problem: CallProblem,
+    readonly retryAt: number | null = null,
+  ) {
     super(problem);
   }
 }
@@ -112,10 +146,17 @@ async function requestGrant(): Promise<VoiceSessionGrant> {
   } catch {
     throw new CallError("connect-failed");
   }
+  if (res.ok) return (await res.json()) as VoiceSessionGrant;
+
   if (res.status === 503) throw new CallError("unavailable");
-  if (res.status === 429) throw new CallError("rate-limited");
-  if (!res.ok) throw new CallError("connect-failed");
-  return (await res.json()) as VoiceSessionGrant;
+  if (res.status === 429) {
+    const seconds = Number(res.headers.get("retry-after"));
+    const retryAt = Date.now() + (Number.isFinite(seconds) && seconds > 0 ? seconds : 60) * 1000;
+    const body = (await res.json().catch(() => ({}))) as Partial<VoiceSessionRefusal>;
+    const problem: CallProblem = body.error === "busy" ? "busy" : body.error === "quota" ? "quota" : "rate-limited";
+    throw new CallError(problem, retryAt);
+  }
+  throw new CallError("connect-failed");
 }
 
 type ServerMessage = {
@@ -135,7 +176,7 @@ export class VoiceCall {
   private listeners = new Set<() => void>();
   private level = { input: 0, output: 0 };
 
-  /** Bumped on every start and teardown; async steps from an older call see the change and stop. */
+  /** Bumped on every start and teardown; async steps from an older session see the change and stop. */
   private call = 0;
   private ws: WebSocket | null = null;
   private stream: MediaStream | null = null;
@@ -145,6 +186,8 @@ export class VoiceCall {
   private player: AudioWorkletNode | null = null;
   private inputRate = INPUT_SAMPLE_RATE;
   private streamPaused = false;
+  private lastActivity = 0;
+  private loudChunks = 0;
   private disposers: (() => void)[] = [];
 
   /* -- store interface (useSyncExternalStore) -- */
@@ -158,7 +201,7 @@ export class VoiceCall {
 
   getSnapshot = () => this.snapshot;
 
-  /** Current loudness, 0–1, of the caller's mic and of the assistant's voice. */
+  /** Current loudness, 0–1, of the visitor's mic and of the assistant's voice. */
   levels = () => this.level;
 
   private set(next: Partial<CallSnapshot>) {
@@ -173,9 +216,12 @@ export class VoiceCall {
 
   /* -- controls -- */
 
-  /** Call from the click (or key press) that starts the call: audio can only be unlocked inside one. */
+  /** Call from the click (or key press) that starts the session: audio can only be unlocked inside one. */
   start() {
     if (this.active) return;
+    const { retryAt } = this.snapshot;
+    if (retryAt && Date.now() < retryAt) return;
+
     const problem = preflight();
     if (problem) {
       this.set({ ...IDLE, state: "error", problem });
@@ -193,22 +239,41 @@ export class VoiceCall {
     void this.micCtx.resume().catch(() => {});
     void this.outCtx.resume().catch(() => {});
 
+    // Leaving the tab or the page, or losing the network, ends the session
+    // at once, including while it is still connecting.
+    const live = () => id === this.call;
+    const onVisibility = () => document.visibilityState === "hidden" && live() && this.end("hidden");
+    const onPageHide = () => live() && this.end();
+    const onOffline = () => live() && this.fail("connection-lost");
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("offline", onOffline);
+    this.disposers.push(() => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("offline", onOffline);
+    });
+
     this.connect(id).catch((error: unknown) => {
-      if (id !== this.call) return;
-      if (!(error instanceof CallError)) console.error("[voice] call failed to start:", error);
-      this.fail(error instanceof CallError ? error.problem : "connect-failed");
+      if (!live()) return;
+      if (!(error instanceof CallError)) console.error("[voice] session failed to start:", error);
+      if (error instanceof CallError) this.fail(error.problem, error.retryAt);
+      else this.fail("connect-failed");
     });
   }
 
-  /** Hang up. Safe to call at any point, including while connecting. */
+  /** Ends the session and releases everything. Safe to call at any point, including while connecting. */
   end(notice: CallNotice | null = null) {
+    const { retryAt } = this.snapshot;
     this.teardown();
-    this.set({ ...IDLE, notice });
+    this.set({ ...IDLE, notice, retryAt: retryAt && retryAt > Date.now() ? retryAt : null });
   }
 
-  /** Clear an error or notice without starting a call. */
+  /** Clear an error or notice without starting a session (a pending retry wait is kept). */
   reset() {
-    if (!this.active) this.set(IDLE);
+    if (this.active) return;
+    const { retryAt } = this.snapshot;
+    this.set({ ...IDLE, retryAt: retryAt && retryAt > Date.now() ? retryAt : null });
   }
 
   setMuted(muted: boolean) {
@@ -218,6 +283,7 @@ export class VoiceCall {
       this.level.input = 0;
       this.pauseStream();
     }
+    this.touch();
     this.set({ muted });
   }
 
@@ -288,25 +354,24 @@ export class VoiceCall {
       sink.disconnect();
     });
 
-    // Everything that can end the call from outside.
-    const onOffline = () => live() && this.fail("connection-lost");
-    const onPageHide = () => live() && this.end();
-    const onTrackEnded = () => live() && this.fail("mic-lost");
+    // The microphone going away ends the session.
     const track = stream.getAudioTracks()[0];
-    window.addEventListener("offline", onOffline);
-    window.addEventListener("pagehide", onPageHide);
+    const onTrackEnded = () => live() && this.fail("mic-lost");
     track?.addEventListener("ended", onTrackEnded);
-    const limit = window.setTimeout(() => live() && this.end("time-limit"), MAX_CALL_MS);
+
+    // The time cap, and the inactivity watch.
+    const cap = window.setTimeout(() => live() && this.end("time-limit"), MAX_SESSION_MS);
+    this.touch();
+    const watch = window.setInterval(() => live() && this.checkIdle(), IDLE_CHECK_MS);
     this.disposers.push(() => {
-      window.removeEventListener("offline", onOffline);
-      window.removeEventListener("pagehide", onPageHide);
       track?.removeEventListener("ended", onTrackEnded);
-      window.clearTimeout(limit);
+      window.clearTimeout(cap);
+      window.clearInterval(watch);
     });
 
     // Ask the assistant to open the conversation.
     this.send({ realtimeInput: { text: CALL_CONNECTED_CUE } });
-    this.set({ state: "listening" });
+    this.set({ state: "listening", endsAt: Date.now() + MAX_SESSION_MS });
   }
 
   private openLine(id: number, grant: VoiceSessionGrant) {
@@ -351,14 +416,33 @@ export class VoiceCall {
         if (event.code !== 1000 || event.reason) {
           console.warn(`[voice] connection closed (${event.code})${event.reason ? `: ${event.reason}` : ""}`);
         }
+        const quota = QUOTA_REASON.test(event.reason);
         if (!ready) {
           window.clearTimeout(timeout);
-          reject(new CallError("connect-failed"));
+          reject(new CallError(quota ? "quota" : "connect-failed", quota ? Date.now() + 60_000 : null));
         } else {
-          this.fail("connection-lost");
+          this.fail(quota ? "quota" : "connection-lost", quota ? Date.now() + 60_000 : null);
         }
       };
     });
+  }
+
+  /* -- activity -- */
+
+  /** Something happened (speech either way, a button): restart the inactivity clock. */
+  private touch() {
+    this.lastActivity = performance.now();
+    if (this.snapshot.idleWarning) this.set({ idleWarning: false });
+  }
+
+  private checkIdle() {
+    const { state, idleWarning } = this.snapshot;
+    // The assistant talking is activity; the clock runs while nobody is.
+    if (state === "speaking") return this.touch();
+    if (state !== "listening") return;
+    const quiet = performance.now() - this.lastActivity;
+    if (quiet >= IDLE_TIMEOUT_MS) this.end("inactive");
+    else if (quiet >= IDLE_TIMEOUT_MS - IDLE_WARNING_MS && !idleWarning) this.set({ idleWarning: true });
   }
 
   /* -- traffic -- */
@@ -381,7 +465,12 @@ export class VoiceCall {
       return;
     }
     if (message.type !== "chunk" || !message.pcm || this.snapshot.muted) return;
-    this.level.input = Math.min(1, (message.level ?? 0) * 4);
+    const level = message.level ?? 0;
+    this.level.input = Math.min(1, level * 4);
+
+    // A few loud chunks in a row is the visitor talking.
+    this.loudChunks = level >= SPEECH_LEVEL ? this.loudChunks + 1 : 0;
+    if (this.loudChunks >= SPEECH_CHUNKS) this.touch();
 
     const ws = this.ws;
     if (!ws || ws.readyState !== WebSocket.OPEN || ws.bufferedAmount > MAX_BUFFERED_BYTES) return;
@@ -398,8 +487,9 @@ export class VoiceCall {
   private onServer(message: ServerMessage) {
     const content = message.serverContent;
     if (content?.interrupted) {
-      // The caller started talking: drop whatever is still queued to play.
+      // The visitor started talking: drop whatever is still queued to play.
       this.player?.port.postMessage({ type: "clear" });
+      this.touch();
     }
     for (const part of content?.modelTurn?.parts ?? []) {
       const audio = part.inlineData;
@@ -408,7 +498,7 @@ export class VoiceCall {
       this.player?.port.postMessage({ type: "push", pcm }, [pcm]);
     }
     if (message.goAway) {
-      // The API is about to close this connection (its time limit).
+      // The API is about to close this connection (its own time limit).
       this.end("time-limit");
     }
   }
@@ -420,6 +510,7 @@ export class VoiceCall {
     } else if (message.type === "playing") {
       const { state } = this.snapshot;
       if (state === "listening" || state === "speaking") {
+        this.touch();
         this.set({ state: message.value ? "speaking" : "listening" });
       }
     }
@@ -427,12 +518,12 @@ export class VoiceCall {
 
   /* -- endings -- */
 
-  private fail(problem: CallProblem) {
+  private fail(problem: CallProblem, retryAt: number | null = null) {
     this.teardown();
-    this.set({ ...IDLE, state: "error", problem });
+    this.set({ ...IDLE, state: "error", problem, retryAt });
   }
 
-  /** Releases everything the call holds: socket, microphone, audio graph, timers, listeners. */
+  /** Releases everything the session holds: socket, microphone, audio graph, timers, listeners. */
   private teardown() {
     this.call++;
     for (const dispose of this.disposers.splice(0)) {
@@ -447,7 +538,7 @@ export class VoiceCall {
     this.ws = null;
     if (ws) {
       ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null;
-      if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) ws.close(1000, "call ended");
+      if (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING) ws.close(1000, "session ended");
     }
 
     for (const track of this.stream?.getTracks() ?? []) track.stop();
@@ -467,6 +558,7 @@ export class VoiceCall {
 
     this.inputRate = INPUT_SAMPLE_RATE;
     this.streamPaused = false;
+    this.loudChunks = 0;
     this.level = { input: 0, output: 0 };
   }
 }
