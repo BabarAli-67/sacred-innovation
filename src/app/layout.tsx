@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import Navbar from "@/components/Navbar";
+import VoiceWidget from "@/components/voice/VoiceWidget";
 import { brand } from "@/lib/brand";
 import { framePath, PRIORITY_COUNT } from "@/lib/frames";
 import { siteUrl } from "@/lib/site";
@@ -97,6 +98,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             only their own content and footer). */}
         <Navbar />
         {children}
+        {/* The voice assistant, on every route (a call ends cleanly when
+            the visitor leaves the page). */}
+        <VoiceWidget />
       </body>
     </html>
   );
