@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 type Props = {
-  as?: "div" | "ul" | "ol" | "dl";
+  as?: "div" | "ul" | "ol" | "dl" | "li";
   className?: string;
   style?: CSSProperties;
   children: ReactNode;

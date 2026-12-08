@@ -2,7 +2,7 @@
   "_note": "Copy for /about, /contact and /services, verbatim from the client's document (copy/pages-source.txt). Do not reword: `npm run verify:pages` checks every string against the source, and that nothing in the source is left out. Labelled lines (\"Phone: …\", \"Step 1: …\", \"Thoughtful Project Planning: …\") are kept whole; the components split them at the first colon to set the label in bold.",
   "about": {
     "hero": {
-      "h1": "About Sacred Innovations – Your Home Remodeling Partner in Conroe, TX",
+      "h1": "About Sacred Innovations – Your Home Remodeling Partner in worldwide",
       "h2": "Transforming Homes with Care, Craftsmanship, and Character",
       "paragraphs": [
         "Welcome to Sacred Innovations, your local home remodeling and improvement partner in Conroe, Texas. We believe every home deserves thoughtful design, quality workmanship, and attention to detail.",
@@ -52,12 +52,8 @@
       "body": "Sacred Innovations is based in Conroe, Texas, and serves homeowners and property professionals throughout surrounding North Houston communities.",
       "listIntro": "Our service areas include:",
       "items": [
-        "Conroe, TX",
-        "The Woodlands, TX",
-        "Montgomery, TX",
-        "Willis, TX",
-        "Spring, TX",
-        "Nearby North Houston communities"
+        "worldwide",
+        "United State America"
       ],
       "outro": "Contact us with your ZIP code to discuss service availability in your area."
     },
@@ -90,7 +86,7 @@
   },
   "contact": {
     "hero": {
-      "h1": "Contact Sacred Innovations – Home Remodeling in Conroe, TX",
+      "h1": "Contact Sacred Innovations – Home Remodeling in worldwide",
       "h2": "Let's Talk About Your Home Improvement Project",
       "paragraphs": [
         "Are you planning a kitchen renovation, bathroom remodel, flooring upgrade, or another home improvement project?",
@@ -162,12 +158,8 @@
       "body": "We proudly serve Conroe and surrounding communities in the North Houston area.",
       "listIntro": "Our service locations include:",
       "items": [
-        "Conroe, TX",
-        "The Woodlands, TX",
-        "Montgomery, TX",
-        "Willis, TX",
-        "Spring, TX",
-        "Nearby North Houston communities"
+        "worldwide",
+        "USA"
       ],
       "outro": "Not sure if your property is within our service area? Contact us with your ZIP code to confirm availability."
     },
@@ -198,14 +190,14 @@
         "You don't need a complete design or finalized material selections to contact us.",
         "Send us a few photos, your ZIP code, and a short description of what you want to improve."
       ],
-      "cta": "Call Sacred Innovations at (936) 703-8460 to discuss your home remodeling project in Conroe, TX.",
+      "cta": "Call Sacred Innovations at (936) 703-8460 to discuss your home remodeling project in worldwide.",
       "after": ["We look forward to hearing about your ideas!"],
       "signoff": ["Sacred Innovations – Make Your Space, Sacred."]
     }
   },
   "services": {
     "hero": {
-      "h1": "Services in Conroe, TX – Sacred Innovations",
+      "h1": "Services in worldwide – Sacred Innovations",
       "h2": "Professional Home Improvement and Remodeling Solutions",
       "paragraphs": [
         "Are you ready to improve your home? Sacred Innovations provides home remodeling, renovation, repair, and property improvement services in Conroe, Texas, and surrounding North Houston communities.",
@@ -217,7 +209,7 @@
       "heading": "Our Home Remodeling Services",
       "items": [
         {
-          "title": "1. Kitchen Remodeling in Conroe, TX",
+          "title": "1. Kitchen Remodeling in worldwide",
           "paragraphs": [
             "Your kitchen should be more than a place to prepare meals. It should be a comfortable, functional space where your family can cook, gather, and enjoy everyday moments.",
             "Sacred Innovations offers kitchen remodeling solutions designed around your home's layout, storage needs, and personal style."
@@ -234,10 +226,10 @@
             "Complete kitchen renovation projects"
           ],
           "outro": "Whether you want a modern kitchen design or a practical update to your existing space, we can discuss your renovation goals.",
-          "cta": "Looking for kitchen remodeling in Conroe, TX? Contact Sacred Innovations to discuss your project."
+          "cta": "Looking for kitchen remodeling in worldwide? Contact Sacred Innovations to discuss your project."
         },
         {
-          "title": "2. Bathroom Remodeling in Conroe, TX",
+          "title": "2. Bathroom Remodeling in worldwide",
           "paragraphs": [
             "Create a bathroom that combines comfort, functionality, and attractive design.",
             "Our bathroom remodeling services help homeowners improve outdated spaces and create bathrooms that better suit their daily routines."
@@ -255,7 +247,7 @@
             "Full bathroom renovations"
           ],
           "outro": "We consider important details such as waterproofing, ventilation, drainage, and existing conditions when discussing bathroom projects.",
-          "cta": "Ready to update your bathroom? Contact Sacred Innovations for bathroom remodeling in Conroe, TX."
+          "cta": "Ready to update your bathroom? Contact Sacred Innovations for bathroom remodeling in worldwide."
         },
         {
           "title": "3. Flooring and Tile Installation",
@@ -425,12 +417,8 @@
       "body": "Sacred Innovations is based in Conroe, Texas, and serves surrounding communities throughout North Houston.",
       "listIntro": "Our service areas include:",
       "items": [
-        "Conroe, TX",
-        "The Woodlands, TX",
-        "Montgomery, TX",
-        "Willis, TX",
-        "Spring, TX",
-        "Nearby North Houston communities"
+        "worldwide",
+        "United State of America"
       ],
       "outro": "If you are located near these areas, contact us with your property ZIP code to discuss project availability."
     },
@@ -438,7 +426,7 @@
       "heading": "Frequently Asked Questions",
       "items": [
         {
-          "q": "How much does home remodeling cost in Conroe, TX?",
+          "q": "How much does home remodeling cost in worldwide?",
           "a": "The cost depends on the type of renovation, project size, materials, existing conditions, preparation, and installation requirements. Contact us with photos and a description of your project to discuss an estimate."
         },
         {
@@ -469,7 +457,7 @@
         "Your home improvement journey starts with a conversation.",
         "Whether you are interested in kitchen remodeling, bathroom renovations, custom cabinetry, flooring, painting, or outdoor improvements, Sacred Innovations is ready to discuss your plans."
       ],
-      "cta": "Call (936) 703-8460 or contact Sacred Innovations today to discuss your home remodeling project in Conroe, TX.",
+      "cta": "Call (936) 703-8460 or contact Sacred Innovations today to discuss your home remodeling project in worldwide.",
       "after": [],
       "signoff": [
         "Sacred Innovations – Care. Craft. Character.",

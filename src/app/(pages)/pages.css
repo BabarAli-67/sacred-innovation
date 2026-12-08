@@ -391,3 +391,10 @@
     transparent 62%
   );
 }
+
+/* Service area globe: the point on the orbit only travels with motion on. */
+@media (prefers-reduced-motion: reduce) {
+  .globe-dot {
+    display: none;
+  }
+}

@@ -3,6 +3,7 @@ import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import { brand } from "@/lib/brand";
 import { framePath, PRIORITY_COUNT } from "@/lib/frames";
+import { siteUrl } from "@/lib/site";
 import seo from "@/content/seo.json";
 import "./globals.css";
 
@@ -21,7 +22,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sacredinnovations.example"),
+  /* The host comes from NEXT_PUBLIC_SITE_URL (see lib/site.ts); every path
+     in the metadata stays relative. */
+  metadataBase: siteUrl(),
   /* Title and description come straight from the SEO content document. */
   title: {
     default: seo.meta.title,

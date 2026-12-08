@@ -1,0 +1,387 @@
+/* ------------------------------------------------------------------
+   Guide pages: /best-home-restoration-service,
+   /best-construction-company-in-usa and /best-home-builder-worldwide.
+   Loaded with pages.css by app/(pages)/layout.tsx.
+
+   Each section kind moves in its own way (shutters, focus, curtains,
+   wipes, a dealt hand of cards, ticks that draw…), so a long page never
+   repeats one entrance. Same rules as pages.css: every hidden "before"
+   state sits behind scripting on and reduced motion off, motion is
+   transform, opacity, filter and clip-path only, and nothing moves layout.
+------------------------------------------------------------------- */
+
+/* Hero: the photo opens behind a row of shutters while it settles from a
+   zoom; the title's words come into focus one after another. CSS only, so
+   it plays before hydration. */
+.gd-shutter {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gd-shutter {
+    display: flex;
+  }
+  .gd-shutter > span {
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+    animation: gd-shutter 1.3s cubic-bezier(0.76, 0, 0.24, 1) both;
+    animation-delay: calc(var(--i, 0) * 65ms + 100ms);
+  }
+  .gd-shutter > span:nth-child(even) {
+    transform-origin: 50% 100%;
+  }
+  .gd-hero-img {
+    animation: gd-hero-img 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+  }
+  .gd-focus {
+    animation: gd-focus 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 70ms + 560ms);
+  }
+  .gd-fade {
+    animation: gd-fade 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .gd-draw-x {
+    transform-origin: 0 50%;
+    animation: gd-draw-x 1.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  .gd-cue-dot {
+    animation: gd-cue 2.4s cubic-bezier(0.65, 0, 0.35, 1) 2.2s infinite;
+  }
+}
+@keyframes gd-shutter {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
+@keyframes gd-hero-img {
+  from {
+    transform: scale(1.16);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes gd-focus {
+  from {
+    opacity: 0;
+    filter: blur(14px);
+    transform: translate3d(0, 0.2em, 0) scale(1.05);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+@keyframes gd-fade {
+  from {
+    opacity: 0;
+    transform: translate3d(1.25rem, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gd-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes gd-cue {
+  0% {
+    transform: translate3d(0, -110%, 0);
+  }
+  60%,
+  100% {
+    transform: translate3d(0, 330%, 0);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Entrances keyed to <InView> (data-inview).
+------------------------------------------------------------------- */
+/* Clip-paths rest slightly outside the box, so nothing (a descender, a
+   focus ring) is ever cut off once the entrance has played, and both ends
+   of each transition are the same shape, so it interpolates. */
+.gd-wipe {
+  clip-path: inset(-0.3em -0.6em -0.4em -0.6em);
+  transition: clip-path 1.25s cubic-bezier(0.65, 0, 0.25, 1);
+  transition-delay: var(--d, 0ms);
+}
+.gd-curtain {
+  clip-path: inset(-0.3em -0.6em -0.4em -0.6em);
+  transition:
+    clip-path 1.2s cubic-bezier(0.65, 0, 0.25, 1),
+    opacity 1.2s ease;
+  transition-delay: var(--d, 0ms);
+}
+.gd-deal {
+  transition:
+    opacity 0.7s ease,
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.gd-flip {
+  transform-origin: 50% 0;
+  transition:
+    opacity 0.8s ease,
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.gd-rule {
+  transform-origin: 0 50%;
+  transition: transform 1.3s cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: var(--d, 0ms);
+}
+.gd-slide {
+  transition:
+    opacity 0.7s ease,
+    transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--d, 0ms);
+}
+.gd-tick {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: var(--d, 0ms);
+}
+.gd-box,
+.gd-ticked {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.5s ease;
+  transition-delay: var(--d, 0ms);
+}
+/* Bold phrases in the copy get a highlighter stroke once their paragraph is in. */
+.gd-copy strong {
+  background-image: linear-gradient(rgb(227 50 43 / 0.16), rgb(227 50 43 / 0.16));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 0.42em;
+  transition: background-size 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  transition-delay: calc(var(--d, 0ms) + 650ms);
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-inview="false"] .gd-wipe {
+    clip-path: inset(-0.3em 100% -0.4em -0.6em);
+  }
+  [data-inview="false"] .gd-curtain {
+    clip-path: inset(-0.3em -0.6em 100% -0.6em);
+    opacity: 0.3;
+  }
+  [data-inview="false"] .gd-deal {
+    opacity: 0;
+    transform: translate3d(0, 4.5rem, 0) rotate(var(--r, -3deg));
+  }
+  [data-inview="false"] .gd-flip {
+    opacity: 0;
+    transform: perspective(1400px) rotateX(-34deg) translate3d(0, 2rem, 0);
+  }
+  [data-inview="false"] .gd-rule {
+    transform: scaleX(0);
+  }
+  [data-inview="false"] .gd-slide {
+    opacity: 0;
+    transform: translate3d(-2.25rem, 0, 0);
+  }
+  [data-inview="false"] .gd-tick {
+    stroke-dashoffset: 1;
+  }
+  [data-inview="false"] .gd-box {
+    background-color: transparent;
+    border-color: rgb(11 11 11 / 0.25);
+  }
+  [data-inview="false"] .gd-ticked {
+    color: rgb(11 11 11 / 0.38);
+  }
+  [data-inview="false"] .gd-copy strong {
+    background-size: 0% 0.42em;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Buttons: the fill sweeps across from the side the pointer came in.
+------------------------------------------------------------------- */
+.gd-btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.gd-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--gd-fill, #0b0b0b);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.gd-btn:hover::before,
+.gd-btn:focus-visible::before {
+  transform: scaleX(1);
+  transform-origin: 0 50%;
+}
+
+/* ------------------------------------------------------------------
+   Services index (restoration): the photo irises open for the service in
+   view, and the counter rolls to its number.
+------------------------------------------------------------------- */
+.gd-iris {
+  clip-path: circle(0% at 50% 55%);
+  transition: clip-path 1.1s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.gd-iris[data-on] {
+  z-index: 1;
+  clip-path: circle(80% at 50% 55%);
+}
+.gd-iris > img {
+  transform: scale(1.18);
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gd-iris[data-on] > img {
+  transform: none;
+}
+.gd-odo {
+  transition: transform 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ------------------------------------------------------------------
+   Steps: outlined numerals fill with red as the line reaches them. Until
+   the line is armed by script every step shows filled.
+------------------------------------------------------------------- */
+.gd-num-fill {
+  clip-path: inset(-0.2em -0.2em -0.2em -0.2em);
+  transition: clip-path 1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.gd-step-body {
+  transition: opacity 0.6s ease;
+}
+.gd-step-dot {
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.3s ease;
+}
+[data-armed] .gd-step:not(.is-lit) .gd-num-fill {
+  clip-path: inset(100% -0.2em -0.2em -0.2em);
+}
+[data-armed] .gd-step:not(.is-lit) .gd-step-body {
+  opacity: 0.4;
+}
+[data-armed] .gd-step:not(.is-lit) .gd-step-dot {
+  transform: scale(0.5);
+  background-color: rgb(11 11 11 / 0.25);
+}
+
+/* ------------------------------------------------------------------
+   Horizontal track: below lg (or with reduced motion) the cards are a
+   swipeable row; armed at lg they ride a pinned stage sideways.
+------------------------------------------------------------------- */
+[data-armed] > [data-stage] {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: 100svh;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+[data-armed] [data-row] {
+  display: flex;
+  width: max-content;
+  max-width: none;
+  margin-inline: 0;
+  overflow: visible;
+  /* The first card lines up with the page's text column. */
+  padding-inline: max(3.5rem, calc((100% - 90rem) / 2 + 3.5rem));
+}
+
+/* Tilt cards: the surface leans toward a fine pointer. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gd-tilt {
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .gd-tilt:hover {
+    transition-duration: 0.15s;
+  }
+}
+
+/* Area radar: the sweep turns and each town pings as it passes. */
+@media (prefers-reduced-motion: no-preference) {
+  .gd-sweep {
+    transform-box: view-box;
+    transform-origin: 50% 50%;
+    animation: gd-sweep 6s linear infinite;
+  }
+  .gd-ping {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: gd-ping 6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    animation-delay: var(--at, 0s);
+  }
+}
+.gd-sweep,
+.gd-ping {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .gd-sweep,
+  .gd-ping {
+    display: inline;
+  }
+}
+@keyframes gd-sweep {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes gd-ping {
+  0% {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  28%,
+  100% {
+    opacity: 0;
+    transform: scale(3.6);
+  }
+}
+
+/* Statement: the sentence being read is set in full ink, the rest recede. */
+.gd-sentence {
+  transition: color 0.5s ease;
+}
+[data-armed] .gd-sentence:not(.is-on) {
+  color: rgb(11 11 11 / 0.22);
+}
+
+/* Chapter rail */
+.gd-rail {
+  transition:
+    opacity 0.4s ease,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* (Tailwind's translate and scale utilities use the individual transform
+   properties, so these leave `translate` alone and move `transform`.) */
+.gd-rail[data-hidden] {
+  opacity: 0;
+  transform: translate3d(0.75rem, 0, 0);
+  pointer-events: none;
+}
+.gd-rail-tick {
+  transform-origin: 100% 50%;
+  transition:
+    scale 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.3s ease;
+}

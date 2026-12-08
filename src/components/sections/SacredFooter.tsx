@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { WordmarkRevealFooter } from "@/components/ui/wordmark-reveal-footer";
-import { brand, contact, estimatePath, footerNav, heroEntry } from "@/lib/brand";
+import { brand, contact, estimatePath, footerNav, guidePages, heroEntry } from "@/lib/brand";
 import seo from "@/content/seo.json";
 
 /**
@@ -64,7 +64,8 @@ export default function SacredFooter() {
       columns={[
         {
           title: "Explore",
-          links: footerNav.map((item) => ({ label: item.label, href: item.href })),
+          // The site's pages, then the guide pages.
+          links: [...footerNav, ...guidePages].map((item) => ({ label: item.label, href: item.href })),
         },
         {
           title: "Service area",

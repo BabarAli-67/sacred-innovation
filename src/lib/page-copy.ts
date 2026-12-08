@@ -16,20 +16,21 @@ export function splitLabel(text: string): { label: string; rest: string } {
   return { label: text.slice(0, at), rest: text.slice(at + 1) };
 }
 
-/** "1. Kitchen Remodeling in Conroe, TX" → { num: "1", text: "Kitchen Remodeling in Conroe, TX" }. */
+/** "1. Kitchen Remodeling in worldwide" → { num: "1", text: "Kitchen Remodeling in worldwide" }. */
 export function splitNumber(title: string): { num: string; text: string } {
   const match = /^(\d+)\.\s+(.*)$/.exec(title);
   return match ? { num: match[1], text: match[2] } : { num: "", text: title };
 }
 
 /**
- * Anchor id for a service on /services, and the slug a future service
- * detail page would use: "1. Kitchen Remodeling in Conroe, TX" →
- * "kitchen-remodeling".
+ * Anchor id for a service on /services: "1. Kitchen Remodeling in
+ * worldwide" → "kitchen-remodeling". The place at the end is dropped (the
+ * document has named both "Conroe, TX" and "worldwide" there), so the
+ * anchors stay the same whichever it says.
  */
 export function serviceSlug(title: string): string {
   return splitNumber(title)
-    .text.replace(/ in Conroe, TX$/, "")
+    .text.replace(/ in (Conroe, TX|worldwide)$/, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");

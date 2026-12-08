@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { brand, contact, estimatePath, heroEntry, nav, servicePages } from "@/lib/brand";
+import { brand, contact, estimatePath, guidePages, heroEntry, nav, servicePages } from "@/lib/brand";
 
 function PhoneIcon({ className }: { className?: string }) {
   return (
@@ -40,6 +40,8 @@ function Chevron({ className }: { className?: string }) {
 
 const SERVICES = "/services";
 const pad = (i: number) => String(i + 1).padStart(2, "0");
+/** Everything the Services menu lists: the service pages, then the guide pages. */
+const menuPages = [...servicePages, ...guidePages];
 
 /**
  * The site-wide navigation bar, rendered once by the root layout so every
@@ -50,9 +52,9 @@ const pad = (i: number) => String(i + 1).padStart(2, "0");
  * buttons fit beside them; below that they live in the menu panel, and the
  * phone button (from sm) stays in the bar.
  *
- * Services also opens the service detail pages: a dropdown beside the link
- * on desktop (pointer, click or keyboard), and a sub-list under it in the
- * menu panel.
+ * Services also opens the service detail pages and, after a rule, the
+ * guide pages: a dropdown beside the link on desktop (pointer, click or
+ * keyboard), and a sub-list under it in the menu panel.
  */
 export default function Navbar() {
   const pathname = usePathname();
@@ -101,8 +103,8 @@ export default function Navbar() {
 
   /** A link is current on its own page (and any page below it). */
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
-  const onServicePage = servicePages.some((p) => p.href === pathname);
-  /** Services reads as the current section on /services and on every service page. */
+  const onServicePage = menuPages.some((p) => p.href === pathname);
+  /** Services reads as the current section on /services and on every page its menu lists. */
   const inSection = (href: string) => isCurrent(href) || (href === SERVICES && onServicePage);
   /** aria-current only on the page itself. */
   const isPage = (href: string) => (href === SERVICES ? pathname === SERVICES : isCurrent(href));
@@ -276,10 +278,14 @@ export default function Navbar() {
                   ].join(" ")}
                 >
                   <ul className="grid w-[33rem] grid-cols-2 gap-x-2 border border-white/10 bg-ink p-3 shadow-[0_28px_60px_-24px_rgb(0_0_0/0.7)]">
-                    {servicePages.map((page, i) => {
+                    {menuPages.map((page, i) => {
                       const here = pathname === page.href;
+                      const guide = i >= servicePages.length;
                       return (
-                        <li key={page.href}>
+                        <li
+                          key={page.href}
+                          className={guide ? `col-span-2 ${i === servicePages.length ? "mt-2 border-t border-white/10 pt-2" : ""}` : undefined}
+                        >
                           <a
                             href={page.href}
                             aria-current={here ? "page" : undefined}
@@ -407,10 +413,13 @@ export default function Navbar() {
                   </button>
                 </div>
                 <ul id="mobile-services" hidden={!subListOpen} className="pb-4">
-                  {servicePages.map((page, i) => {
+                  {menuPages.map((page, i) => {
                     const here = pathname === page.href;
                     return (
-                      <li key={page.href}>
+                      <li
+                        key={page.href}
+                        className={i === servicePages.length ? "mt-2 border-t border-white/10 pt-2" : undefined}
+                      >
                         <a
                           href={page.href}
                           aria-current={here ? "page" : undefined}

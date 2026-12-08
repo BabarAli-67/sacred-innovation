@@ -133,6 +133,21 @@ export const servicePages = [
 export type ServicePageId = (typeof servicePages)[number]["id"];
 
 /**
+ * The guide pages, each at the URL its document asks for ("Make this slug:
+ * …", lower-cased with hyphens; scripts/verify-guide-pages.mjs checks it).
+ * The labels are those slugs as written. The copy lives in
+ * src/content/guide-pages.json under the same id. Listed in the Services
+ * menu after the service pages, and in the footer.
+ */
+export const guidePages = [
+  { id: "restoration", href: "/best-home-restoration-service", label: "Best Home Restoration Service" },
+  { id: "construction", href: "/best-construction-company-in-usa", label: "Best Construction Company in USA" },
+  { id: "builder", href: "/best-home-builder-worldwide", label: "Best Home Builder Worldwide" },
+] as const;
+
+export type GuidePageId = (typeof guidePages)[number]["id"];
+
+/**
  * The footer's Explore column: the three pages plus the home page's Process,
  * Service area and FAQ sections. Root-relative so every link works from every
  * page ("/#process" is a same-page jump when already on the home page).

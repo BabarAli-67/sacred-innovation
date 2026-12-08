@@ -9,9 +9,10 @@
     "lint": "eslint",
     "verify:copy": "node scripts/verify-copy.mjs",
     "verify:seo": "node scripts/verify-seo.mjs",
-    "verify": "npm run verify:copy && npm run verify:seo && npm run verify:pages && npm run verify:services",
+    "verify": "npm run verify:copy && npm run verify:seo && npm run verify:pages && npm run verify:services && npm run verify:guides",
     "verify:pages": "node scripts/verify-pages.mjs",
-    "verify:services": "node scripts/verify-service-pages.mjs"
+    "verify:services": "node scripts/verify-service-pages.mjs",
+    "verify:guides": "node scripts/verify-guide-pages.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

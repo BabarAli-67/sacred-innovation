@@ -5,7 +5,7 @@ import ClosingBlock from "@/components/pages/ClosingBlock";
 import HeroMedia from "@/components/pages/HeroMedia";
 import InView from "@/components/pages/InView";
 import PageHero from "@/components/pages/PageHero";
-import ServiceAreaMap from "@/components/pages/ServiceAreaMap";
+import ServiceAreaGlobe from "@/components/pages/ServiceAreaGlobe";
 import ServicesPreviewList from "@/components/pages/ServicesPreviewList";
 import ValuesStory from "@/components/pages/ValuesStory";
 import { photos } from "@/components/pages/photos";
@@ -124,7 +124,7 @@ export default function AboutPage() {
         {/* 04 — Service area */}
         <section id="areas" aria-labelledby="areas-heading" className="scroll-mt-20 bg-linen text-ink">
           <div className={`${SHELL} ${PAD}`}>
-            <ServiceAreaMap
+            <ServiceAreaGlobe
               listIntro={copy.areas.listIntro}
               items={copy.areas.items}
               outro={
@@ -141,7 +141,7 @@ export default function AboutPage() {
               <p data-reveal className={`${LEAD} mt-7 text-ink/70`}>
                 {copy.areas.body}
               </p>
-            </ServiceAreaMap>
+            </ServiceAreaGlobe>
           </div>
         </section>
 

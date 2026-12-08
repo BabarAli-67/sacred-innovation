@@ -7,7 +7,7 @@ import ExpandPanels from "@/components/pages/ExpandPanels";
 import HeroMedia from "@/components/pages/HeroMedia";
 import InView from "@/components/pages/InView";
 import PageHero from "@/components/pages/PageHero";
-import ServiceAreaMap from "@/components/pages/ServiceAreaMap";
+import ServiceAreaGlobe from "@/components/pages/ServiceAreaGlobe";
 import ServiceRail, { type RailItem } from "@/components/pages/ServiceRail";
 import VelocityMarquee from "@/components/pages/VelocityMarquee";
 import { photos, servicePhotos } from "@/components/pages/photos";
@@ -197,7 +197,7 @@ export default function ServicesPage() {
         {/* 04 — Service areas */}
         <section id="areas" aria-labelledby="areas-heading" className="scroll-mt-20 bg-linen text-ink">
           <div className={`${SHELL} ${PAD}`}>
-            <ServiceAreaMap
+            <ServiceAreaGlobe
               listIntro={copy.areas.listIntro}
               items={copy.areas.items}
               outro={
@@ -214,7 +214,7 @@ export default function ServicesPage() {
               <p data-reveal className={`${LEAD} mt-7 text-ink/70`}>
                 {copy.areas.body}
               </p>
-            </ServiceAreaMap>
+            </ServiceAreaGlobe>
           </div>
         </section>
 
